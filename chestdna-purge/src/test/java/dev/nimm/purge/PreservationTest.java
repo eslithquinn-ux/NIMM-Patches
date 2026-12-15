@@ -74,6 +74,91 @@ public final class PreservationTest {
         catch (IOException expected) { test(Arrays.equals(before,Files.readAllBytes(item)),label); }
     }
 
+    // Sable's location table is 4 KiB for both 128-byte pointer and 4096-byte plot sectors.
+    private static byte[] sable(int unit, int flags, byte[] payload) {
+        ByteBuffer data=ByteBuffer.allocate(4096+unit);
+        data.putInt(7*4,(4096/unit)<<8|1);
+        data.position(4096).putInt(payload.length+1).put((byte)flags).put(payload);
+        return data.array();
+    }
+
+    private static void moddedStores(byte[] raw,byte[] plain) throws IOException {
+        Path dir=world();
+        String levels="dimensions/nimm/test/sublevels/r.-5.8";
+        CompoundTag links=new CompoundTag();
+        links.putIntArray("pointers",new int[]{0,1234,-1});
+        byte[] pointers=sable(128,0,Compression.pack(1,encode(links)));
+        Path ptr=put(dir,levels+".slvlr",pointers);
+        byte[] plotBytes=sable(4096,0,Compression.pack(1,raw));
+        Path plot=put(dir,levels+".0.slvls",plotBytes);
+        byte[] stub=sable(4096,16,new byte[0]);
+        Path remote=put(dir,"DIM1/sublevels/r.1.2.3.slvls",stub);
+        Path side=put(dir,"DIM1/sublevels/r.1.2.r/7.slvl",raw);
+        Path pasture=put(dir,"pokemon/cobbreeding/pastures",plain);
+        Path breed=put(dir,"pokemon/cobbreeding/af/"+UUID.randomUUID(),raw);
+        String archive="enxv_aeronautics_server_structures/"+UUID.randomUUID()+"/ship.excraft";
+        CompoundTag bp=new CompoundTag();
+        bp.putString("format","enxv_aeronautics_plot_print_v9");
+        bp.put("plot",item(true,1234));
+        Path ship=put(dir,archive,Compression.pack(1,encode(bp)));
+        byte[] ibkFrame=Compression.pack(2,raw);
+        var crc=new java.util.zip.CRC32();
+        crc.update(ibkFrame);
+        byte[] log=ByteBuffer.allocate(16+ibkFrame.length).putInt(0x49424b33).putInt(1)
+            .putInt(ibkFrame.length).putInt((int)crc.getValue()).put(ibkFrame).array();
+        Path history=put(dir,"inventorybackups/flows/2026-02-01.ibk",log);
+        Path index=put(dir,"inventorybackups/index.dat",raw);
+        for (String path:List.of("lss-lod/.lss-store.lock","lss-lod/store.db","lss-lod/store.db-shm",
+                "lss-lod/store.db-wal","data/lss-timestamps.bin","betterdeserttemples/r.-10.1.temples",
+                "playerdata/bfcmod.playerdata","cobblemonraiddens/bosses.bin.1","customperm/logs/admin-2026-12-03.jsonl",
+                "portable_blueprints/general/block.data","portable_blueprints/server/permission/permissions.settings",
+                "portable_blueprints/shared/global.sg","portable_blueprints/shared/example.swm",
+                "portable_blueprints/blueprints/owner/sample.bp")) put(dir,path,new byte[]{123,125});
+        String preview=Migration.execute(dir,false);
+        test(preview.contains("10 markers found") && preview.contains("3 known index markers")
+            && preview.contains("0 unsupported."),preview);
+        test(Arrays.equals(plotBytes,Files.readAllBytes(plot)) && Arrays.equals(raw,Files.readAllBytes(side)),"dry run Sable");
+        String report=Migration.execute(dir,true);
+        test(report.contains("ARCHIVES PRESERVED") && report.contains("10 markers removed"),report);
+        Path output=Path.of(report.substring(report.indexOf("unsupported. ")+13));
+        test(Files.readString(output.resolve("preserved.tsv")).contains("\tinventorybackups/index.dat\n"),"archive manifest");
+        test(!Files.readString(output.resolve("changes.tsv")).contains("inventorybackups/"),"archives protected");
+        test(Arrays.equals(log,Files.readAllBytes(history)) && Arrays.equals(raw,Files.readAllBytes(index)),"IBK and index intact");
+        test(Arrays.equals(pointers,Files.readAllBytes(ptr)) && Arrays.equals(stub,Files.readAllBytes(remote)),"Sable references preserved");
+        test(Arrays.equals(plain,Files.readAllBytes(side)),"Sable external");
+        test(Arrays.equals(sable(4096,0,Compression.pack(1,plain)),Files.readAllBytes(plot)),"Sable plot codec, size and padding");
+        test(Arrays.equals(plain,Files.readAllBytes(breed)) && Arrays.equals(plain,Files.readAllBytes(pasture)),"Cobbreeding saves");
+        bp.put("plot",item(false,1234));
+        test(Arrays.equals(encode(bp),Compression.unpack(1,Files.readAllBytes(ship))),"Toolgun payload");
+        test(Migration.execute(dir,true).contains("0 markers removed"),"modded repeat pass");
+        log[12]^=1;
+        Files.write(history,log);
+        put(dir,"portable_blueprints/blueprints/user/test.bp","{\"nbt\":\"chestdna\\u003aorigin\"}".getBytes());
+        put(dir,"other/store.db",raw);
+        put(dir,"unknown.bp",raw);
+        test(Migration.execute(dir,false).contains("4 unsupported."),"CRC, escaped SNBT, unrelated extensions");
+        test(Arrays.equals(log,Files.readAllBytes(history)),"damaged history left alone");
+        Path bad=world();
+        Path keep=put(bad,"good.dat",raw);
+        Path file=put(bad,levels+".0.slvls",sable(4096,17,raw));
+        denied(bad,keep,"Sable unknown flags");
+        Files.write(file,stub);
+        denied(bad,keep,"missing Sable external");
+        put(bad,levels+".r/7.slvl",raw);
+        put(bad,levels+".1.slvls",stub);
+        denied(bad,keep,"ambiguous external pointers");
+        Path invalid=world();
+        Path stop=put(invalid,"player.dat",raw);
+        put(invalid,levels+".slvlr",sable(128,0,encode(item(false,1))));
+        denied(invalid,stop,"pointer schema");
+        put(invalid,levels+".slvlr",pointers);
+        put(invalid,archive,raw);
+        denied(invalid,stop,"unrecognized Toolgun format");
+        bp.putString("format","enxv_aeronautics_plot_print_v10");
+        put(invalid,archive,encode(bp));
+        denied(invalid,stop,"future Toolgun format");
+    }
+
     public static void main(String[] args) throws Exception {
         byte[] raw=doc(true), plain=doc(false);
         var result=StackNbt.strip(raw);
@@ -208,6 +293,7 @@ public final class PreservationTest {
         Files.delete(link);
         test(Migration.execute(cancelled,true).contains("3 markers removed"),"retry after backup failure");
         test(Arrays.equals(Files.readAllBytes(safe),migrated.bytes()),"retry successful");
+        moddedStores(raw,plain);
         System.out.println("Preservation checks passed: "+checks);
     }
 }

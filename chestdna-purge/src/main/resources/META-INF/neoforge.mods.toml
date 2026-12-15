@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="nimmerland_chestdna_purge"
-version="0.1.0-alpha"
+version="0.1.1-alpha"
 displayName="Nimm ChestDNA Purge"
 description="Operator-requested, offline ChestDNA item migration."
 displayTest="IGNORE_ALL_VERSION"

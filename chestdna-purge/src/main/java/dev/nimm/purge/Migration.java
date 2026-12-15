@@ -24,6 +24,8 @@ public final class Migration {
     private final Path world, root, run;
     private long files, removed, copied, lastProgress;
     private final List<String> unsupported = new ArrayList<>();
+    private final List<String> preserved = new ArrayList<>();
+    private long archives, archivedMarkers, pointerFiles, plotFiles;
     private final Consumer<String> notify;
     long chunks;
 
@@ -114,9 +116,12 @@ public final class Migration {
                 .append('\t').append(clean ? c.after : "-").append('\t').append(world.relativize(path)).append('\n'));
             writeNew(run.resolve("changes.tsv"),manifest.toString());
             if (!unsupported.isEmpty()) writeNew(run.resolve("unsupported.txt"),String.join("\n",unsupported)+"\n");
+            if (!preserved.isEmpty()) writeNew(run.resolve("preserved.tsv"),"reason\tpath\n"+String.join("\n",preserved)+"\n");
             if (clean && !changes.isEmpty()) commit();
-            String summary = mode+(unsupported.isEmpty() ? " OK. " : " PARTIAL. ")+files+" files, "+chunks+" chunks, "
+            String summary = mode+(!unsupported.isEmpty() ? " PARTIAL. " : archives > 0 ? " ARCHIVES PRESERVED. " : " OK. ")+files+" files, "+chunks+" chunks, "
                 +changes.size()+" affected files, "+removed+" markers "+(clean ? "removed" : "found")
+                +(pointerFiles+plotFiles==0 ? "" : ", "+pointerFiles+" Sable pointer files, "+plotFiles+" Sable plot files")
+                +(archives==0 ? "" : ", "+archives+" archive files preserved ("+archivedMarkers+" known index markers, history not decoded)")
                 +", "+unsupported.size()+" unsupported. "+run;
             publish(summary);
             return summary;
@@ -143,19 +148,51 @@ public final class Migration {
                 progress("Inspecting saved files");
                 try {
                     String name = file.getFileName().toString();
-                    if (name.endsWith(".mca")) Region.visit(file,Migration.this);
-                    else if (name.endsWith(".mcc")) sidecars.add(file);
-                    else if (name.matches(".*\\.(dat|nbt|dat_old|nbt_old)(\\.old|\\.bak)?")) single(file,0);
-                    else if (name.matches(".*\\.(json|snbt|txt|toml|json5|mcmeta|properties)(\\.old|\\.bak)?")) {
-                        if (attrs.size() > StackNbt.LIMIT || Files.readString(file).contains(StackNbt.KEY))
-                            unsupported.add("Text with marker or oversized text\t"+world.relativize(file));
-                    } else if (!name.equals("icon.png")) unsupported.add("Unknown format\t"+world.relativize(file));
+                    Path relative = world.relativize(file);
+                    String path = relative.toString().replace(File.separatorChar,'/');
+                    if (relative.startsWith("inventorybackups")) archive(file,path);
+                    else if (name.endsWith(".mca")) Region.visit(file,Migration.this);
+                    else if (Region.sable(file)) {
+                        Region.visit(file,Migration.this);
+                        if (name.endsWith(".slvlr")) pointerFiles++;
+                        else plotFiles++;
+                    } else if (name.endsWith(".mcc") || name.endsWith(".slvl")) sidecars.add(file);
+                    else if (path.matches("enxv_aeronautics_server_structures/[a-fA-F0-9-]{36}/[^/]+\\.excraft")
+                            || path.matches("pokemon/cobbreeding/(pastures|[a-f0-9]{2}/[0-9a-f-]{36})")
+                            || name.matches(".*\\.(dat|nbt|dat_old|nbt_old)(\\.old|\\.bak)?")) single(file,0);
+                    else if (ReadOnlyStores.metadata(path)) preserved.add("Metadata/cache excluded\t"+path);
+                    else if (ReadOnlyStores.text(path) || name.matches(".*\\.(json|snbt|txt|toml|json5|mcmeta|properties)(\\.old|\\.bak)?")) {
+                        if (ReadOnlyStores.needsReview(file))
+                            unsupported.add("Marker, invalid or oversized text\t"+path);
+                        else if (ReadOnlyStores.text(path)) preserved.add("Text checked for markers\t"+path);
+                    } else if (!name.equals("icon.png")) unsupported.add("Unknown format\t"+path);
                 } catch (Exception e) { throw new IOException(world.relativize(file)+": "+e,e); }
                 return FileVisitResult.CONTINUE;
             }
         });
         sidecars.removeAll(external);
         require(sidecars.isEmpty(),"Orphan external chunk "+sidecars.stream().findFirst().orElse(null));
+    }
+
+    private void archive(Path file,String path) {
+        archives++;
+        String reason;
+        try {
+            if (path.endsWith(".ibk")) {
+                ReadOnlyStores.validateFrames(file);
+                reason = "IBK3 frame CRCs checked, contents not decoded";
+            } else if (path.equals("inventorybackups/index.dat") || path.equals("inventorybackups/players.dat")) {
+                require(Files.size(file)<=StackNbt.LIMIT,"Oversized archive index");
+                byte[] data = Files.readAllBytes(file);
+                int hits = StackNbt.strip(Compression.unpack(Compression.detect(data),data)).removed();
+                archivedMarkers += hits;
+                reason = "Archive index, "+hits+" markers retained";
+            } else throw new IOException("Unrecognized archive file");
+        } catch (IOException e) {
+            reason = "Unreadable archive: "+e;
+            unsupported.add(reason+"\t"+path);
+        }
+        preserved.add(reason+"\t"+path);
     }
 
     // Reopen complete staged files before backing up or moving any originals.
@@ -166,7 +203,7 @@ public final class Migration {
         try {
             for (var entry : changes.entrySet()) {
                 Path next = copyPath("staged",entry.getKey());
-                if (next.toString().endsWith(".mca")) Region.visit(next,this);
+                if (next.toString().endsWith(".mca") || Region.sable(next)) Region.visit(next,this);
                 else single(next,entry.getValue().codec);
             }
         } finally {
@@ -175,26 +212,53 @@ public final class Migration {
         }
     }
 
-    void sidecar(Path file,int codec) throws IOException {
+    void sidecar(Path file,int codec,boolean pointers) throws IOException {
         if (verifying) return; // Modified sidecars are verified independently.
         require(external.add(file), "Duplicate external chunk");
-        single(file,codec);
+        require(file.toRealPath().equals(file),"Linked external chunk");
+        single(file,codec,pointers);
     }
 
-    void single(Path path,int codec) throws IOException {
+    private void single(Path path,int codec) throws IOException {
+        single(path,codec,false);
+    }
+
+    private void single(Path path,int codec,boolean pointers) throws IOException {
         require(Files.isRegularFile(path,NOFOLLOW_LINKS) && Files.size(path) <= StackNbt.LIMIT,
             "Missing, linked or oversized NBT "+path);
         byte[] bytes = Files.readAllBytes(path);
-        byte[] next = convert(path,codec == 0 ? Compression.detect(bytes) : codec,bytes);
+        byte[] next = path.toString().endsWith(".slvl") ? sableRecord(path,bytes,pointers)
+            : convert(path,codec == 0 ? Compression.detect(bytes) : codec,bytes,path.toString().endsWith(".excraft"));
         if (clean && next != null) {
             changes.get(path).codec = codec;
             Files.write(stage(path),next,TRUNCATE_EXISTING);
         }
     }
 
+    byte[] sableRecord(Path path,byte[] data,boolean pointers) throws IOException {
+        int codec = Compression.detect(data);
+        require(codec==1 || codec==3,"Unsupported Sable codec");
+        if (!pointers) return convert(path,codec,data);
+        // SubLevelHoldingChunk contains exactly one int array. Never rewrite its links.
+        var in = new DataInputStream(new ByteArrayInputStream(Compression.unpack(codec,data)));
+        require(in.readUnsignedByte()==10 && in.readUTF().isEmpty() && in.readByte()==11
+            && in.readUTF().equals("pointers"),"Unknown Sable pointer record");
+        int count = in.readInt();
+        require(count>=0 && count*4L+1==in.available(),"Invalid Sable pointer count");
+        in.skipNBytes(count*4L);
+        require(in.readByte()==0,"Invalid Sable pointer trailer");
+        return null;
+    }
+
     byte[] convert(Path path,int codec,byte[] compressed) throws IOException {
+        return convert(path,codec,compressed,false);
+    }
+
+    private byte[] convert(Path path,int codec,byte[] compressed,boolean blueprint) throws IOException {
         byte[] raw = Compression.unpack(codec,compressed);
-        StackNbt.Result result = StackNbt.strip(raw);
+        if (blueprint) require((codec==1 || codec==3) && compressed.length <= 64*1024*1024
+            && raw.length <= 64*1024*1024,"Unsupported Toolgun archive");
+        StackNbt.Result result = StackNbt.strip(raw,blueprint);
         if (result.removed() == 0) return null;
         require(!verifying,"Component remains in staged output: "+path);
         Change change = changes.get(path);
