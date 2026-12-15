@@ -159,6 +159,70 @@ public final class PreservationTest {
         denied(invalid,stop,"future Toolgun format");
     }
 
+    private static void blockedStartup(Path dir,String why) throws IOException {
+        try {
+            Migration.startupLocked(dir,line -> {});
+            throw new AssertionError("Expected startup refusal: "+why);
+        } catch (IOException expected) {
+            test(expected.getMessage().contains(why),expected.toString());
+        }
+    }
+
+    private static void startup(byte[] raw,byte[] plain) throws IOException {
+        Path dir=world(), reports=Migration.reports(dir);
+        Path item=put(dir,"playerdata/player.dat",raw);
+        Path once=reports.resolve("START_ONCE.txt"), active=reports.resolve("STARTED.txt");
+        var messages=new ArrayList<String>();
+        Migration.startupLocked(dir,messages::add);
+        test(messages.isEmpty() && Files.notExists(reports),"ordinary startup does nothing");
+        Files.createDirectories(reports);
+        Files.writeString(reports.resolve("status.txt"),"Reading chunks. Old interrupted preview");
+        Migration.startupLocked(dir,messages::add);
+        test(messages.isEmpty() && Arrays.equals(Files.readAllBytes(item),raw),"old progress never authorizes a purge");
+        Migration.queue(dir);
+        test(Files.readString(once).strip().equals("start confirm") && Files.notExists(active),"durable queue");
+        test(Arrays.equals(Files.readAllBytes(item),raw),"queue does not migrate");
+        try { Migration.queue(dir); throw new AssertionError("duplicate request"); }
+        catch (IOException expected) { test(expected.getMessage().contains("Pending startup purge"),"prevent duplicate queue"); }
+        denied(dir,item,"standalone clean cannot race a queued purge");
+        Path recovery=Files.writeString(reports.resolve("RECOVERY_REQUIRED"),"interrupted commit");
+        blockedStartup(dir,"Interrupted commit");
+        test(Files.exists(once) && Files.notExists(active),"recovery before claim");
+        Files.delete(recovery);
+        try (FileChannel ch=FileChannel.open(dir.resolve("session.lock"),StandardOpenOption.WRITE);
+             var held=ch.lock()) {
+            Migration.startupLocked(dir,messages::add);
+            test(held.isValid(),"existing server lock");
+        }
+        test(Files.notExists(once) && Files.notExists(active),"consumed once");
+        test(Arrays.equals(Files.readAllBytes(item),plain),"migrated before open");
+        String report=Migration.idleStatus(dir);
+        test(report.startsWith("PURGE OK.") && messages.getLast().equals(report),"startup status");
+        Path run=Path.of(report.substring(report.indexOf("unsupported. ")+13));
+        test(Files.isRegularFile(run.resolve("BACKUP_VERIFIED"))
+            && Arrays.equals(Files.readAllBytes(run.resolve("backup/playerdata/player.dat")),raw),"startup backup");
+        Files.write(item,raw);
+        Migration.startupLocked(dir,messages::add);
+        test(Arrays.equals(Files.readAllBytes(item),raw) && report.equals(Migration.status(dir)),"restart cannot repeat request");
+        Files.writeString(once,"confirm");
+        blockedStartup(dir,"Invalid startup request");
+        Files.delete(once);
+        Files.createSymbolicLink(once,item);
+        blockedStartup(dir,"Invalid startup request");
+        Files.delete(once);
+        Files.writeString(once,"start confirm\r\n");
+        Path malformed=put(dir,"bad.dat",new byte[]{0,0});
+        blockedStartup(dir,"PURGE FAILED");
+        test(Files.notExists(once) && Files.isRegularFile(active) && Arrays.equals(raw,Files.readAllBytes(item)),
+            "failure preserves items and marks interrupted request");
+        Files.delete(malformed);
+        blockedStartup(dir,"Previous startup purge");
+        test(Migration.status(dir).startsWith("PURGE FAILED"),"blocked retry preserves diagnosis");
+        Files.move(active,once);
+        Migration.startupLocked(dir,messages::add);
+        test(Arrays.equals(plain,Files.readAllBytes(item)),"explicit file-manager retry");
+    }
+
     public static void main(String[] args) throws Exception {
         byte[] raw=doc(true), plain=doc(false);
         var result=StackNbt.strip(raw);
@@ -294,6 +358,7 @@ public final class PreservationTest {
         test(Migration.execute(cancelled,true).contains("3 markers removed"),"retry after backup failure");
         test(Arrays.equals(Files.readAllBytes(safe),migrated.bytes()),"retry successful");
         moddedStores(raw,plain);
+        startup(raw,plain);
         System.out.println("Preservation checks passed: "+checks);
     }
 }

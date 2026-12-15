@@ -12,7 +12,7 @@ import static java.nio.file.StandardOpenOption.*;
 import static java.nio.file.StandardCopyOption.*;
 import static dev.nimm.purge.StackNbt.require;
 
-/** The same offline engine is used by the shutdown listener and standalone Java launcher. */
+/** The same offline engine is used by the startup hook and standalone Java launcher. */
 public final class Migration {
     private static final String PENDING = "RECOVERY_REQUIRED";
     private static final String REPORT = "status.txt";
@@ -43,7 +43,7 @@ public final class Migration {
         run = root.resolve(System.currentTimeMillis()+"-"+UUID.randomUUID());
     }
 
-    private static Path reports(Path world) {
+    static Path reports(Path world) {
         Path path = world.toAbsolutePath().normalize();
         return path.resolveSibling(path.getFileName()+".chestdnapurge");
     }
@@ -56,6 +56,52 @@ public final class Migration {
         if (Files.notExists(last,NOFOLLOW_LINKS)) return "No previous run.";
         require(Files.isRegularFile(last,NOFOLLOW_LINKS) && Files.size(last) < 32768,"Invalid status file");
         return Files.readString(last);
+    }
+
+    private static final String REQUEST = "START_ONCE.txt";
+    private static final String ACTIVE = "STARTED.txt";
+    private static final String CONFIRM = "start confirm";
+
+    static String idleStatus(Path world) throws IOException {
+        String last = status(world); // RECOVERY_REQUIRED always takes priority.
+        Path dir = reports(world);
+        require(Files.notExists(dir.resolve(ACTIVE),NOFOLLOW_LINKS),
+            "Interrupted startup purge. Review status.txt and "+dir.resolve(ACTIVE)+" before retrying.");
+        require(Files.notExists(dir.resolve(REQUEST),NOFOLLOW_LINKS),"Pending startup purge: "+dir.resolve(REQUEST));
+        return last;
+    }
+
+    // Only the operator's explicit confirmation persists. A routine /stop does no migration work.
+    static void queue(Path world) throws IOException {
+        idleStatus(world);
+        require(world.toRealPath().equals(world),"Unexpected world path");
+        Path dir = reports(world);
+        Files.createDirectories(dir);
+        writeNew(dir.resolve(REQUEST),CONFIRM+"\n");
+    }
+
+    // Called exclusively at the return of Main's validateAndCreateAccess, before any save reads.
+    // Minecraft already owns session.lock. Never reopen it: closing another descriptor can
+    // release the process's POSIX lock. The standalone CLI acquires its own lock in execute().
+    static void startupLocked(Path world,Consumer<String> log) throws IOException {
+        Path dir = reports(world);
+        Path request = dir.resolve(REQUEST), active = dir.resolve(ACTIVE);
+        status(world);
+        require(Files.notExists(active,NOFOLLOW_LINKS),
+            "Previous startup purge did not finish. Review status.txt and "+active+" before retrying.");
+        if (Files.notExists(request,NOFOLLOW_LINKS)) return;
+        require(world.getParent()!=null && world.toRealPath().equals(world),"Unexpected world path");
+        require(Files.isRegularFile(world.resolve("level.dat"),NOFOLLOW_LINKS)
+            && Files.isRegularFile(world.resolve("session.lock"),NOFOLLOW_LINKS),"Missing level.dat or session.lock");
+        require(Files.isRegularFile(request,NOFOLLOW_LINKS) && Files.size(request)<=64
+            && Files.readString(request).strip().equals(CONFIRM),"Invalid startup request: "+request);
+
+        // A killed process leaves STARTED in place. Never loop automatically on host restarts.
+        Files.move(request,active,ATOMIC_MOVE);
+        log.accept("Starting one-time migration before world load. Keep the server running.");
+        String result = new Migration(world,true,log).perform();
+        Files.delete(active);
+        log.accept(result);
     }
 
     public static void main(String[] args) throws Exception {
@@ -71,7 +117,7 @@ public final class Migration {
 
     static String preview(Path world, Consumer<String> notify) throws IOException {
         require(world.toRealPath().equals(world),"Unexpected world path");
-        status(world);
+        idleStatus(world);
         return new Migration(world,false,notify).perform();
     }
 
@@ -84,7 +130,7 @@ public final class Migration {
         try (FileChannel channel = FileChannel.open(lockPath,WRITE,NOFOLLOW_LINKS);
              var lock = channel.tryLock()) {
             require(lock != null,"World is in use");
-            status(world);
+            idleStatus(world);
             return new Migration(world,clean,System.out::println).perform();
         } catch (java.nio.channels.OverlappingFileLockException busy) {
             throw new IOException("World already locked",busy);

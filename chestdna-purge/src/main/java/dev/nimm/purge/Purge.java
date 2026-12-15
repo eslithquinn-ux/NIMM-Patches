@@ -7,7 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
+import net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -30,13 +30,23 @@ public final class Purge {
         bus.addListener(this::starting);
         bus.addListener(this::commands);
         bus.addListener(this::stop);
-        bus.addListener(EventPriority.LOWEST,this::stopped);
+    }
+
+    public static LevelStorageAccess beforeWorldRead(LevelStorageAccess access) {
+        Path path = access.getLevelDirectory().path().toAbsolutePath().normalize();
+        try {
+            Migration.startupLocked(path,line -> LOG.info("[ChestDNA Purge] {}",line));
+            return access;
+        } catch (IOException | RuntimeException | Error failure) {
+            access.safeClose();
+            throw new IllegalStateException("ChestDNA Purge blocked world startup. Check "+Migration.reports(path),failure);
+        }
     }
 
     private void starting(ServerAboutToStartEvent event) {
         world = event.getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
         queued = stopping = false;
-        try { report = Migration.status(world); }
+        try { report = Migration.idleStatus(world); }
         catch (IOException e) { throw new IllegalStateException("Check ChestDNA Purge recovery before opening the world",e); }
     }
 
@@ -49,7 +59,7 @@ public final class Purge {
         if (dispatcher.getRoot().getChild("chestdnapurge") != null)
             throw new IllegalStateException("Command /chestdnapurge already registered");
         dispatcher.register(literal("chestdnapurge").requires(Purge::admin)
-            .then(literal("status").executes(c -> reply(c.getSource(),queued ? "Purge queued for /stop" :
+            .then(literal("status").executes(c -> reply(c.getSource(),queued ? "Purge queued for next startup" :
                 progress != null ? progress : "Idle. " + report)))
             .then(literal("report").executes(c -> reply(c.getSource(),report)))
             .then(literal("scan").executes(c -> request(c.getSource(),false)))
@@ -67,8 +77,14 @@ public final class Purge {
             return 0;
         }
         if (clean) {
+            try { Migration.queue(world); }
+            catch (IOException e) {
+                src.sendFailure(Component.literal("Cannot queue startup purge: "+e.getMessage()));
+                return 0;
+            }
             queued = true;
-            return reply(src,"Queued. Disable auto-restart and run /stop. Wait for the full backup and final report.");
+            report = "Queued for next startup. Disable auto-restart, run /stop, then start the server once.";
+            return reply(src,report);
         }
         // Preview reads only files. Never consult a player, level or registry off-thread.
         progress = "Scanning saved data";
@@ -87,18 +103,5 @@ public final class Purge {
     private void stop(ServerStoppingEvent event) {
         stopping = true;
         if (scanner != null) scanner.interrupt();
-    }
-
-    private void stopped(ServerStoppedEvent event) {
-        if (!queued) return;
-        queued = false;
-        if (!stopping || event.getServer().isCurrentlySaving()) {
-            LOG.error("ChestDNA Purge aborted: shutdown incomplete");
-            return;
-        }
-        try { LOG.info("{}",Migration.execute(world,true)); }
-        catch (Exception | LinkageError failure) {
-            LOG.error("ChestDNA Purge FAILED. Review the report before restart.",failure);
-        }
     }
 }
