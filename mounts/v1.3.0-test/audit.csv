@@ -1,0 +1,26 @@
+﻿model,CSV candidates,result,added,bone,reference scale,reason or test
+atm_remodels:ursaluna_bloodmoon.geo,seat_2,unresolved,,,,ATM geometry and resolver unavailable. Need the matching ATM pack.
+cobblemon:ancientring.geo,"seat_2,seat_3",unresolved,,,,Existing middle and seat_1 preserved. Need species definition and riding rules to establish capacity.
+cobblemon:bastiodon.geo,seat_2,fixed,seat_2,torso,1,Behind saddle. Check tight 0.625 block rider separation.
+cobblemon:blastoise.geo,seat_2,already covered or exempt,,,,Base uses seat_1 only. Mega has separate geometry.
+cobblemon:blastoise_mega.geo,seat_2,fixed,seat_2,shell,0.9,Lateral shell clear of central cannon. Check shell lip at 40 degrees.
+cobblemon:bloodmoonursaluna.geo,"seat_1,seat_2",already covered or exempt,,,,Bloodmoon has an explicit empty seat list in Mega Showdown.
+cobblemon:brambleghast.geo,middle,fixed,middle,body,1,"Rear crown on body, independent of rotating branches."
+cobblemon:bramblin.geo,middle,fixed,middle,bramblin,1,Root above upper branches. Check open center during rolling.
+cobblemon:combee_female.geo,middle,fixed,middle,torso,0.6,Upper torso behind antennae.
+cobblemon:combee_male.geo,middle,fixed,middle,torso,0.6,Upper torso behind antennae.
+cobblemon:cosmoem.geo,middle,fixed,middle,body,1,Top of star ring.
+cobblemon:delphox.geo,seat_2,already covered or exempt,,,,CRE uses existing middle. The riding Mega uses delphoxmega.geo with both numbered seats.
+cobblemon:delphox_mega.geo,seat_2,already covered or exempt,,,,Cosmetic Mega uses existing middle. The riding Mega uses delphoxmega.geo.
+cobblemon:doublade.geo,middle,fixed,middle,body,0.8,Above bridge between hilts.
+cobblemon:glimmora_mega.geo,middle,fixed,middle,bulb,1,Rear bulb above petals.
+cobblemon:gmax_corviknight.geo,seat_2,fixed,seat_2,torso,1.1,Rear torso behind chest. Verify wings in flight.
+cobblemon:gmaxblastoise.geo,seat_2,already covered or exempt,,,,G-Max uses seat_1 only. Mega has separate geometry.
+cobblemon:hydreigon.geo,seat_2,fixed,seat_2,torso,1,Rear dorsal torso. Check riders in transitions and low pitch.
+cobblemon:kyogre.geo,"seat_3,seat_4,seat_5",already covered or exempt,,,,Existing middle covers base. Primal geometry already has five numbered seats.
+cobblemon:metagross_mega.geo,"seat_2,seat_3,seat_4",fixed,"seat_2,seat_3,seat_4",torso,1.3,"Left, right and rear torso. Test with four riders."
+cobblemon:mewtwo_armored_ll.geo,,unresolved,,,,Nimm resolver references missing model and mewtwo_ll poser. Need the matching resource addon.
+cobblemon:salamencemega.geo,seat_2,fixed,seat_2,waist,1,Rear waist. Check wing sweep.
+cobblemon:sandaconda_gigantamax.geo,middle,fixed,middle,bone,0.8,Upper coil behind head.
+cobblemon:swampert.geo,"middle,seat_1,seat_2",fixed,middle,torso,0.8,Upper trunk away from tail fin. Numbered seats belong to Mega.
+cobblemon:tyrantrum.geo,seat_2,fixed,seat_2,torso,1,Rear back before tail.
