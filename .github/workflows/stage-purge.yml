@@ -1,0 +1,45 @@
+name: Verify and stage ChestDNA Purge alpha
+on:
+  push:
+    branches: [codex/stage-purge-v0.1.0-alpha]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 37d23b6a30491948a565fb2148e380b0acc40272
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+      - name: Build and verify preservation
+        working-directory: chestdna-purge
+        run: gradle clean build --no-daemon
+      - name: Compare all JAR entries and upload to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jar=chestdna-purge/build/libs/nimmerland-chestdna-purge-0.1.0-alpha.jar
+          python3 - "$jar" <<'PY'
+          import sys, zipfile, hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              digest = hashlib.sha256(b''.join(k.encode()+bytes(1)+hashlib.sha256(z.read(k)).digest() for k in sorted(z.namelist()) if not k.endswith('/')))
+              print('JAR entry digest',digest.hexdigest())
+              if digest.hexdigest() != '568d6cdaa1a89dd9fde9133f38cde461462542e329a04593860a2ba2bd50c82b':
+                  sys.exit('Different from tested JAR')
+          PY
+          release="repos/$GITHUB_REPOSITORY/releases/483995249"
+          gh api "$release" | jq -e '.draft and .prerelease and .tag_name == "chestdna-purge-v0.1.0-alpha" and .target_commitish == "37d23b6a30491948a565fb2148e380b0acc40272" and (.assets | length == 0)'
+          sha256sum "$jar"
+          gh release upload chestdna-purge-v0.1.0-alpha "$jar" --repo "$GITHUB_REPOSITORY"
+          id=$(gh api "$release" -q '.assets[0].id')
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > attached.jar
+          cmp "$jar" attached.jar
