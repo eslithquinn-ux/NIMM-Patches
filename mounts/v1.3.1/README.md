@@ -1,6 +1,6 @@
 # Nimmerland Mounts Unified v1.3.1
 
-[Download the merged ZIP](https://github.com/eslithquinn-ux/Nimm-Patches/releases/download/mounts-unified-v1.3.1/Nimmerland-Mounts-Unified-v1.3.1.zip) · [Seat audit](seat-audit.csv) · [Checksum](SHA256SUMS.txt)
+[Download the merged ZIP](https://raw.githubusercontent.com/eslithquinn-ux/Nimm-Patches/8f08f6d81ac72cc8188f5349b69f02a1a2a6db6f/mounts/v1.3.1/Nimmerland-Mounts-Unified-v1.3.1.zip) · [Seat audit](seat-audit.csv) · [Checksum](SHA256SUMS.txt)
 
 One combined pack for Minecraft 1.21.1, NeoForge, Cobblemon 1.8.4 and Paxi. Includes the standalone Lunala correction.
 
