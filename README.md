@@ -43,4 +43,4 @@ All upstream credit remains with the original authors. The modification above is
 
 ## Nimmerland Mounts Unified
 
-[View the v1.3.0 test pack, build scripts and seating audit](mounts/v1.3.0-test/). Requires Nimm Resources v1.10-test. Gameplay verification is pending.
+[Download v1.3.1](https://github.com/eslithquinn-ux/Nimm-Patches/releases/download/mounts-unified-v1.3.1/Nimmerland-Mounts-Unified-v1.3.1.zip) · [Installation, validation and seat audit](mounts/v1.3.1/) · [Previous test build](mounts/v1.3.0-test/)
