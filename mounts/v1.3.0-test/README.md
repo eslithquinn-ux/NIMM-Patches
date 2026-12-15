@@ -4,6 +4,12 @@
 
 For Minecraft 1.21.1, NeoForge, Cobblemon 1.8.4 and Paxi. Keep Nimm Resources v1.10-test enabled. Check the validation notes before testing. Gameplay, clipping and installed pack order remain unverified.
 
+## Optional Lunala seat test
+
+[Download the Lunala datapack](Nimmerland-Lunala-Seat-Test.zip). This separate test for CRE v0.0.5 V2 changes Lunala’s rider locator from `middle` to the existing torso locator `seat_1`. All seat coordinates and riding stats stay unchanged. In-game placement remains unverified.
+
+Keep Unified installed. Place the unopened ZIP in `config/paxi/datapacks/` on the test server or single-player instance. Give it higher data pack priority than CRE and Unified. Restart, remount Lunala and compare rider placement while idle, flying and gliding. To revert, remove only the Lunala ZIP and restart.
+
 ## Rebuild
 
 Use Python 3.10+ and local copies of the original ZIP and seven reference archives. The aliases and exact order below match the validation notes. Replace each filename with its local path. Keep the output separate from your inputs. The builder refuses to overwrite an existing file.
