@@ -40,3 +40,7 @@ MCA's `professionConversionsMap` is being tested with `cobblemon:nurse` mapped t
 ### Licensing and source availability
 
 All upstream credit remains with the original authors. The modification above is documented for transparency. This README and upstream link alone do not constitute a complete corresponding-source distribution. Before distributing the modified GPL binary, provide the exact corresponding upstream source, the modification and applicable build instructions and license notices in accordance with GPL-3.0-only. The exact upstream source revision has not yet been verified.
+
+## Nimmerland Mounts Unified
+
+[View the v1.3.0 test pack, build scripts and seating audit](mounts/v1.3.0-test/). Requires Nimm Resources v1.10-test. Gameplay verification is pending.
