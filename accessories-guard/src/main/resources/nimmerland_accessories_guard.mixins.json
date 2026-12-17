@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "nimmerland.guard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["AccessoriesContainerMixin", "MenuDataMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,46 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+group = 'nimmerland.guard'
+version = '0.2.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def testMods = fileTree('libs') { include '*.jar' }
+dependencies { compileOnly testMods }
+
+neoForge {
+    version = '21.1.265'
+    mods { nimmerland_accessories_guard { sourceSet sourceSets.main } }
+    if (project.hasProperty('gameTests')) {
+        runs {
+            guardTest {
+                server()
+                systemProperty 'neoforge.gameTestServer', 'true'
+                gameDirectory = file('build/guard-test')
+            }
+        }
+    }
+}
+
+if (project.hasProperty('gameTests')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    // Expose owo's embedded serialization API only to the server test fixture.
+    def endec = tasks.register('testEndec', Copy) {
+        from zipTree(fileTree('libs') { include 'owo-lib-*.jar' }.singleFile)
+        include 'META-INF/jars/endec-*.jar'
+        into layout.buildDirectory.dir('test-api')
+    }
+    dependencies { compileOnly fileTree('build/test-api') { include '**/*.jar' } }
+    tasks.named('compileJava') { dependsOn endec }
+    def prepareMods = tasks.register('prepareGuardMods', Copy) {
+        from testMods
+        into 'build/guard-test/mods'
+    }
+    tasks.named('runGuardTest') { dependsOn prepareMods }
+}
+jar {
+    exclude '**/GuardGameTest*.class'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
