@@ -15,6 +15,7 @@ final class StackNbt {
     private final ByteArrayInputStream stream;
     private final DataInputStream in;
     private final List<Cut> cuts = new ArrayList<>();
+    private boolean blueprint;
     private int budget = 4_000_000;
 
     private StackNbt(byte[] raw) {
@@ -28,8 +29,14 @@ final class StackNbt {
     }
 
     static Result strip(byte[] input) throws IOException {
+        return strip(input,false);
+    }
+
+    static Result strip(byte[] input, boolean blueprint) throws IOException {
         StackNbt parser = new StackNbt(input);
+        parser.blueprint = blueprint;
         parser.parse();
+        require(!parser.blueprint,"Unrecognized Toolgun blueprint");
         if (parser.cuts.isEmpty()) return new Result(input, 0);
         ByteArrayOutputStream out = new ByteArrayOutputStream(input.length);
         int start = 0;
@@ -65,7 +72,10 @@ final class StackNbt {
             require(--budget >= 0, "NBT tag limit");
             String key = in.readUTF();
             require(names.add(key), "Duplicate NBT key");
-            if (key.equals(KEY) || key.equals("!" + KEY)) {
+            if (blueprint && depth == 0 && key.equals("format")) {
+                require(type == 8 && in.readUTF().matches("enxv_aeronautics_plot_print_v[89]"),"Unknown Toolgun format");
+                blueprint = false;
+            } else if (key.equals(KEY) || key.equals("!" + KEY)) {
                 require(type == 10,"Unexpected ChestDNA component type");
                 origin(key.startsWith("!"));
                 cuts.add(new Cut(from, raw.length - stream.available()));

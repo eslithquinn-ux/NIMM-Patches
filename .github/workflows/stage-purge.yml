@@ -1,7 +1,7 @@
 name: Verify and stage ChestDNA Purge alpha
 on:
   push:
-    branches: [codex/stage-purge-v0.1.0-alpha]
+    tags: ['chestdna-purge-v*-alpha']
 permissions:
   contents: write
 jobs:
@@ -10,7 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 37d23b6a30491948a565fb2148e380b0acc40272
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -27,19 +26,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          jar=chestdna-purge/build/libs/nimmerland-chestdna-purge-0.1.0-alpha.jar
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^chestdna-purge-v[0-9]+\.[0-9]+\.[0-9]+-alpha$ ]]
+          jar="chestdna-purge/build/libs/nimmerland-$(echo "$tag" | sed 's/-v/-/').jar"
+          release=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" |
+            jq -ers --arg tag "$tag" --arg sha "$GITHUB_SHA" '
+              [ .[][] | select(.draft and .prerelease and .tag_name == $tag and
+                .target_commitish == $sha and (.assets | length == 0)) ] |
+              if length == 1 then .[0].id else error("Expected one empty matching draft") end')
+          release="repos/$GITHUB_REPOSITORY/releases/$release"
+          gh api "$release" --jq .body > draft.txt
           python3 - "$jar" <<'PY'
           import sys, zipfile, hashlib
           with zipfile.ZipFile(sys.argv[1]) as z:
               digest = hashlib.sha256(b''.join(k.encode()+bytes(1)+hashlib.sha256(z.read(k)).digest() for k in sorted(z.namelist()) if not k.endswith('/')))
               print('JAR entry digest',digest.hexdigest())
-              if digest.hexdigest() != '568d6cdaa1a89dd9fde9133f38cde461462542e329a04593860a2ba2bd50c82b':
+              if '<!-- jar-entries: '+digest.hexdigest()+' -->' not in open('draft.txt').read():
                   sys.exit('Different from tested JAR')
           PY
-          release="repos/$GITHUB_REPOSITORY/releases/483995249"
-          gh api "$release" | jq -e '.draft and .prerelease and .tag_name == "chestdna-purge-v0.1.0-alpha" and .target_commitish == "37d23b6a30491948a565fb2148e380b0acc40272" and (.assets | length == 0)'
           sha256sum "$jar"
-          gh release upload chestdna-purge-v0.1.0-alpha "$jar" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$tag" "$jar" --repo "$GITHUB_REPOSITORY"
           id=$(gh api "$release" -q '.assets[0].id')
           gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > attached.jar
           cmp "$jar" attached.jar
