@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" alt="NIMM Patches icon" width="128">
+</p>
+
 # NIMM Patches
 
 Small fixes for mods on Nimmerland SMP. Each one is separate, so take only what you need.

@@ -2,6 +2,7 @@ modLoader="javafml"
 loaderVersion="[4,)"
 license="MIT"
 [[mods]]
+logoFile="nimmerland_accessories_guard_icon.png"
 modId="nimmerland_accessories_guard"
 version="0.2.0"
 displayName="Nimmerland Accessories Guard"
