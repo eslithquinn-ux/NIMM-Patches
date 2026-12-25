@@ -2,6 +2,7 @@ modLoader="javafml"
 loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
+logoFile="nimmerland_chestdna_purge_icon.png"
 modId="nimmerland_chestdna_purge"
 version="0.1.0-alpha"
 displayName="Nimm ChestDNA Purge"
