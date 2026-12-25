@@ -1,56 +1,43 @@
-<div align="center">
-
 # NIMM Patches
 
-Find compatibility fixes, performance patches and one-time migration tools for Nimmerland SMP.
+Small fixes for mods on Nimmerland SMP. Each one is separate, so take only what you need.
 
-Most builds target `Minecraft 1.21.1` · `NeoForge 21.1.265` · `Java 21`
-
-[**Releases**](https://github.com/eslithquinn-ux/NIMM-Patches/releases) · [**Compatibility**](#performance-and-compatibility) · [**ChestDNA**](#removing-chestdna) · [**Villagers**](#mca-reborn-and-easy-villagers) · [**Issues**](https://github.com/eslithquinn-ux/NIMM-Patches/issues)
-
-</div>
+`Minecraft 1.21.1` · `NeoForge 21.1.265`
 
 > [!IMPORTANT]
-> GitHub’s **Latest** label points to just one patch in this collection. Choose the fix by name, then check its required mod versions and installation side. Back up your world and test experimental builds on a copy.
+> Pick your fix from the list below. The **Latest** label on GitHub only marks one of them. Back up your world first.
 
-## Performance and compatibility
+## Fixes
 
-| Patch | Where it goes | What it does |
-| --- | --- | --- |
-| [Incendium patcher 1.0.0-test](incendium/) | Run locally, then replace the server JAR | Reduces sentry lookups and scoreboard work in Incendium 5.4.4. Requires your original JAR. [Build instructions](incendium/#build-a-private-copy) |
-| [Mounts Unified 1.3.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/mounts-unified-v1.3.1) · [ZIP](mounts/v1.3.1/Nimmerland-Mounts-Unified-v1.3.1.zip?raw=1) | Paxi datapack on the server, resource pack on clients | Combines Cobblemon 1.8.4 riding, shoulder mounts and model fixes, including Lunala. [Seat audit](mounts/v1.3.1/seat-audit.csv) |
-| [Berry Pouch Integration 1.0.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.1) | Server | Routes CobbleGacha Expanded 4.3 berry rewards into Berry Pouch. Replace 1.0.0 to get the daily reward crash fix. |
-| [Accessories Guard 0.2.0](accessories-guard/) · [Previous release](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/accessories-guard-v0.1.0) | Server | Retains the last valid size on negative resizes and refreshes both Accessories menus. Use `/accessoriesguard resync` to recover without reconnecting. |
-| [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Client | Guards against invalid disc particle emitter bounds in Cobblemon 1.8.4, including the Hyperspace Lumiose crash. |
-| [MCA Reborn × Easy Villagers](#mca-reborn-and-easy-villagers) | Client and server | Experimental version check change for MCA 7.8.1 and Easy Villagers 1.1.49. |
+| Fix | Goes on | What it does |
+|---|---|---|
+| [Mounts Unified 1.3.1](mounts/v1.3.1/) | Server and players | Riding, shoulder mounts and model fixes for Cobblemon 1.8.4, including Lunala |
+| [Berry Pouch Integration 1.0.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.1) | Server | Puts berries from CobbleGacha Expanded 4.3 into the Berry Pouch and fixes the daily reward crash |
+| [Accessories Guard 0.2.0](accessories-guard/) | Server | Fixes the Accessories slot mismatch. If it still shows up, use `/accessoriesguard resync`. |
+| [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Players | Stops a Cobblemon 1.8.4 particle crash, such as the one in Hyperspace Lumiose |
+| [Incendium patcher 1.0.0-test](incendium/) | Server | Makes Incendium 5.4.4 lighter. You run it on your own Incendium file. |
+| [MCA Reborn × Easy Villagers](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/v0.1.0-alpha) | Server and players | Experimental: lets MCA 7.8.1 and Easy Villagers 1.1.49 run together |
 
-**Mounts upgrade** — Remove earlier Unified packs, the standalone Lunala test and the old riding compatibility pack. Use the same unopened ZIP on both sides. Give Unified higher priority than CRE and Nimm Resources. See the [installation guide](mounts/v1.3.1/#install) for folders and checks.
+**Before you update:**
 
-**Incendium upgrade** — Remove the earlier Nimmerland Sentries ZIP and its Paxi load-order entry if installed. Keep just one Incendium JAR in the server’s `mods/` directory. No Nether reset is required.
+- **Mounts:** remove older Unified packs, the Lunala test and the old riding compatibility pack. Use the same ZIP on both sides, without unpacking it, and rank it above CRE and Nimm Resources. [Install guide](mounts/v1.3.1/#install)
+- **Incendium:** remove the old Nimmerland Sentries ZIP and keep only one Incendium file. The Nether does not need a reset.
 
 ## Removing ChestDNA
 
-These tools serve different stages of the same migration. Keep a separate restorable backup. Stop here if the original ChestDNA mod is still installed.
+Two tools clean up after ChestDNA. Make a separate backup first, and don't start while ChestDNA is still installed.
 
-| Tool | Where it goes | When to use it |
-| --- | --- | --- |
-| [ChestDNA Cleanup 1.0.1-alpha](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-cleanup-v1.0.1-alpha) | Server and client per release instructions | Filters obsolete component keys while reading items after ChestDNA removal. Unloaded saves remain untouched. |
-| [ChestDNA Purge 0.1.2-alpha](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-purge-v0.1.2-alpha) | Dedicated server only | Scans saved data and runs a one-time migration **on the next startup** after explicit confirmation. |
+1. **[Cleanup 1.0.1-alpha](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-cleanup-v1.0.1-alpha)** filters the leftovers out of items while you play. The release says where it goes.
+2. **[Purge 0.1.2-alpha](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-purge-v0.1.2-alpha)** (server only) removes them from the saved world at the next start, after you confirm.
 
-**Use the [0.1.2 startup and recovery guide](https://github.com/eslithquinn-ux/NIMM-Patches/blob/chestdna-purge-v0.1.2-alpha/chestdna-purge/README.md)** for this release. The older source under `main/chestdna-purge/` describes a shutdown migration. Keep Cleanup installed until you have checked the report, reviewed unsupported files and preserved archives, and verified zero active markers. A partial purge can already have changed supported files.
+Follow the [Purge 0.1.2 guide](https://github.com/eslithquinn-ux/NIMM-Patches/blob/chestdna-purge-v0.1.2-alpha/chestdna-purge/README.md) step by step. Keep Cleanup installed until the report shows zero leftovers and you have checked the files it could not handle.
 
-## MCA Reborn and Easy Villagers
+## Help
 
-[Experimental patch record](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/v0.1.0-alpha) · [Seleris’s upstream project](https://github.com/Seleriis/MCA-x-EV) · [Upstream issues](https://github.com/Seleriis/MCA-x-EV/issues) · [GPL-3.0-only](https://www.gnu.org/licenses/gpl-3.0.html)
+[Report a problem](https://github.com/eslithquinn-ux/NIMM-Patches/issues) with the name and version of the fix, your mod versions and a log. Leave out private player data and world saves.
 
-The downstream build changes the exact `mca` dependency in `META-INF/neoforge.mods.toml` from `[7.8.0-beta.1+1.21.1]` to `[7.8.1+1.21.1]`. It replaces `mca-ev-compat-1.21.1-2.3.1-beta.2.jar` with `mca-ev-compat-1.21.1-2.3.1-nimmerland-test.jar` on both sides. Java compatibility, trader rendering, textures and existing trader data still need in-game verification.
+## Credits and licence
 
-The separate MCA `professionConversionsMap` experiment maps `cobblemon:nurse` to `minecraft:cleric` and `cobbledollars:cobble_merchant` to `minecraft:librarian`. The JAR leaves these settings, Cobblemon and CobbleDollars untouched.
+The MCA × Easy Villagers fix is a changed build of [Seleris's MCA-x-EV](https://github.com/Seleriis/MCA-x-EV), licensed under [GPL-3.0-only](https://www.gnu.org/licenses/gpl-3.0.html). Read the [notes on sharing it](TECHNICAL.md#mca-reborn-and-easy-villagers) before you pass the file on.
 
-The exact corresponding upstream revision remains unverified. Before redistributing the modified GPL binary, provide the corresponding source, changes, build instructions and license notices. This description and the upstream link alone are insufficient.
-
-## Earlier builds
-
-For rollback or comparison only, see [Riding Compatibility 1.0.0-test](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/riding-compatibility-v1.0.0-test), [Mounts 1.0–1.2.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/mounts-unified-v1.0.0-test), [Mounts 1.3.0 and Lunala](mounts/v1.3.0-test/), [Berry Pouch 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.0) and ChestDNA Purge [0.1.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-purge-v0.1.0-alpha) or [0.1.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/chestdna-purge-v0.1.1-alpha).
-
-When reporting a problem, include the patch version, affected side, dependency versions, reproduction steps and a redacted log or Spark profile. Keep private player data and world saves out of public issues.
+[Technical notes and older builds](TECHNICAL.md)
