@@ -20,6 +20,7 @@ Small fixes for mods on Nimmerland SMP. Each one is separate, so take only what 
 | [Accessories Guard 0.2.0](accessories-guard/) | Server | Fixes the Accessories slot mismatch. If it still shows up, use `/accessoriesguard resync`. |
 | [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Players | Stops a Cobblemon 1.8.4 particle crash, such as the one in Hyperspace Lumiose |
 | [Incendium patcher 1.0.0-test](incendium/) | Server | Makes Incendium 5.4.4 lighter. You run it on your own Incendium file. |
+| [MoreCulling Boost 0.1.0](moreculling-boost/) | Players | Shortens the start with MoreCulling 1.0.11. Remove it before you update MoreCulling. |
 | [MCA Reborn × Easy Villagers](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/v0.1.0-alpha) | Server and players | Experimental: lets MCA 7.8.1 and Easy Villagers 1.1.49 run together |
 
 **Before you update:**
@@ -43,5 +44,7 @@ Follow the [Purge 0.1.2 guide](https://github.com/eslithquinn-ux/NIMM-Patches/bl
 ## Credits and licence
 
 The MCA × Easy Villagers fix is a changed build of [Seleris's MCA-x-EV](https://github.com/Seleriis/MCA-x-EV), licensed under [GPL-3.0-only](https://www.gnu.org/licenses/gpl-3.0.html). Read the [notes on sharing it](TECHNICAL.md#mca-reborn-and-easy-villagers) before you pass the file on.
+
+MoreCulling Boost follows the code of [MoreCulling](https://github.com/FxMorin/MoreCulling) by FX - PR0CESS and 1Foxy2 and is licensed under [GPL-3.0-only](https://www.gnu.org/licenses/gpl-3.0.html), like MoreCulling itself.
 
 [Technical notes and older builds](TECHNICAL.md)

@@ -1,0 +1,34 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="GPL-3.0-only"
+
+[[mods]]
+modId="nimmerland_moreculling_boost"
+version="0.1.0"
+displayName="Nimmerland MoreCulling Boost"
+description="Lets MoreCulling work out the shape of a block when it is first drawn instead of all shapes at every start."
+logoFile="nimmerland_moreculling_boost_icon.png"
+
+[[mixins]]
+config="nimmerland_moreculling_boost.mixins.json"
+
+[[dependencies.nimmerland_moreculling_boost]]
+modId="moreculling"
+type="required"
+versionRange="[1.0.11]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.nimmerland_moreculling_boost]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nimmerland_moreculling_boost]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
