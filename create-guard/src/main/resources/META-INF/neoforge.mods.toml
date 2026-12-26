@@ -1,0 +1,34 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="nimmerland_create_guard"
+version="0.1.0"
+displayName="Nimmerland Create Guard"
+description="Keeps Create's registrations complete and stops a printing Schematicannon from filling the memory."
+logoFile="nimmerland_create_guard_icon.png"
+
+[[mixins]]
+config="nimmerland_create_guard.mixins.json"
+
+[[dependencies.nimmerland_create_guard]]
+modId="create"
+type="required"
+versionRange="[6.0.10]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nimmerland_create_guard]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nimmerland_create_guard]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
