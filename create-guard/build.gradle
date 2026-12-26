@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+group = 'nimmerland.createguard'
+version = '0.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// The patch names its two targets as text, so only the server test needs Create in libs/.
+def testMods = fileTree('libs') { include '*.jar' }
+
+neoForge {
+    version = '21.1.265'
+    mods { nimmerland_create_guard { sourceSet sourceSets.main } }
+    if (project.hasProperty('gameTests')) {
+        runs {
+            guardTest {
+                server()
+                systemProperty 'neoforge.gameTestServer', 'true'
+                gameDirectory = file('build/guard-test')
+            }
+        }
+    }
+}
+
+if (project.hasProperty('gameTests')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    // Registrate comes inside Create's own JAR. Only the test code is compiled against it.
+    def registrate = tasks.register('testRegistrate', Copy) {
+        from zipTree(fileTree('libs') { include 'create-*.jar' }.singleFile)
+        include 'META-INF/jarjar/Registrate-*.jar'
+        into layout.buildDirectory.dir('test-api')
+    }
+    dependencies {
+        compileOnly testMods
+        compileOnly fileTree('build/test-api') { include '**/*.jar' }
+    }
+    tasks.named('compileJava') { dependsOn registrate }
+    def prepareMods = tasks.register('prepareGuardMods', Copy) {
+        from testMods
+        into 'build/guard-test/mods'
+    }
+    tasks.named('runGuardTest') { dependsOn prepareMods }
+}
+jar {
+    exclude '**/*GameTest*.class'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

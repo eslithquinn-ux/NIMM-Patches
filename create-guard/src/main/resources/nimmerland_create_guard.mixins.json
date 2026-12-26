@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "nimmerland.createguard.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["AbstractRegistrateMixin", "SchematicPrinterMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
