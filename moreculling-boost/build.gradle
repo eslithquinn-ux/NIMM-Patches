@@ -1,0 +1,30 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+group = 'nimmerland.cullingboost'
+version = '0.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// MoreCulling brings MixinSquared inside a JAR inside its own JAR. The code is only compiled against the two.
+def moreCulling = fileTree('libs') { include 'moreculling-*.jar' }
+def mixinSquared = tasks.register('mixinSquared', Copy) {
+    from { zipTree(zipTree(moreCulling.singleFile).matching { include '**/mixinsquared-*.jar' }.singleFile) }
+    include 'META-INF/jars/MixinSquared-*.jar'
+    into layout.buildDirectory.dir('mixinsquared')
+}
+dependencies {
+    compileOnly moreCulling
+    compileOnly fileTree('build/mixinsquared') { include '**/*.jar' }
+}
+tasks.named('compileJava') { dependsOn mixinSquared }
+
+neoForge {
+    version = '21.1.265'
+    mods { nimmerland_moreculling_boost { sourceSet sourceSets.main } }
+}
+jar {
+    from 'LICENSE'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
