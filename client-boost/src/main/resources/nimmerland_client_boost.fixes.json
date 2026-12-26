@@ -1,0 +1,345 @@
+{
+  "zip-listing": {
+    "mixins": [
+      "minecraft.FilePackResourcesMixin"
+    ]
+  },
+  "unchanged-config": {
+    "mixins": [
+      "texturefeatures.TConfigHandlerMixin"
+    ],
+    "tested": {
+      "entity_texture_features": {
+        "traben.tconfig.TConfigHandler": "cb47f79ea59dab1d"
+      }
+    }
+  },
+  "cobblemon-animations": {
+    "mixins": [
+      "cobblemon.BedrockAnimationRepositoryMixin"
+    ],
+    "tested": {
+      "cobblemon": {
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationRepository": "d328471ff635e67d",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationAdapter": "13b0e01b2e1f9626",
+        "com.cobblemon.mod.common.client.particle.BedrockParticleOptionsRepository": "00bb95ccb8c84efc",
+        "com.cobblemon.mod.common.client.CobblemonClient": "52f994f5040675ad",
+        "com.cobblemon.mod.common.util.MoLangExtensionsKt": "64b4622640576767",
+        "com.bedrockk.molang.MoLang": "c158845a2eb3e39d",
+        "com.bedrockk.molang.Expression": "a7a486fc1f588bdd",
+        "com.bedrockk.molang.parser.MoLangParser": "6086d389eb758563"
+      }
+    }
+  },
+  "cobblemon-formulas": {
+    "mixins": [
+      "cobblemon.BedrockAnimationAdapterMixin",
+      "cobblemon.BedrockAnimationRepositoryFormulasMixin"
+    ],
+    "tested": {
+      "cobblemon": {
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationAdapter": "13b0e01b2e1f9626",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationRepository": "d328471ff635e67d",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.MolangBoneValue": "b6e3e49a6af0aa22",
+        "com.bedrockk.molang.MoLang": "c158845a2eb3e39d",
+        "com.bedrockk.molang.Expression": "a7a486fc1f588bdd",
+        "com.bedrockk.molang.StringHolder": "e2f2fa1fcf982e6f",
+        "com.bedrockk.molang.parser.MoLangParser": "6086d389eb758563",
+        "com.bedrockk.molang.ast.NumberExpression": "1cab81292ced76bf",
+        "com.bedrockk.molang.runtime.value.DoubleValue": "8240778b3769d876"
+      }
+    }
+  },
+  "backpack-shapes": {
+    "mixins": [
+      "backpacks.ClientBackpackShapeProviderMixin"
+    ],
+    "tested": {
+      "sophisticatedbackpacks": {
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.render.ClientBackpackShapeProvider": "c1ed9746369ac286",
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel$BackpackBakedModel": "05fcf70c7916a15d",
+        "net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackShapes": "2e7cc240a4b208d0",
+        "net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock": "e073b8569410ee8c",
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.ClientEventHandler": "2a93cfeb68f06bdd"
+      }
+    }
+  },
+  "block-highlights": {
+    "mixins": [
+      "resourcefullib.HighlightHandlerMixin"
+    ],
+    "tested": {
+      "resourcefullib": {
+        "com.teamresourceful.resourcefullib.client.highlights.HighlightHandler": "5c3d9fe42d7f3fdf",
+        "com.teamresourceful.resourcefullib.client.highlights.base.Highlight": "d549b07abd6a9558",
+        "com.teamresourceful.resourcefullib.client.highlights.base.HighlightLine": "12eff92248dc17a0",
+        "com.teamresourceful.resourcefullib.client.highlights.state.HighlightStates": "043d40224a9aae39",
+        "com.teamresourceful.resourcefullib.client.highlights.state.StateVariant": "3ea0e170cd46d42c",
+        "com.teamresourceful.resourcefullib.neoforge.ResourcefulLibNeoForgeClient": "6f09834da9b8891d",
+        "com.teamresourceful.resourcefullib.common.codecs.CodecExtras": "bc66503edfc7319f"
+      }
+    }
+  },
+  "event-log": {},
+  "evolution-items": {
+    "mixins": [
+      "integrations.ClientCacheMixin",
+      "integrations.EvoItemWrapperMixin"
+    ],
+    "tested": {
+      "cobblemonintegrations": {
+        "com.arcaryx.cobblemonintegrations.client.ClientCache": "017f5aed034ea5e3",
+        "com.arcaryx.cobblemonintegrations.jei.EvoItemsJeiCategory$EvoItemWrapper": "7e40768f21cc5b72",
+        "com.arcaryx.cobblemonintegrations.data.EvoItem": "1f32e97ef2fbad6c"
+      }
+    }
+  },
+  "tool-items": {
+    "mixins": [
+      "farmersdelight.ItemAbilityIngredientMixin"
+    ],
+    "tested": {
+      "farmersdelight": {
+        "vectorwing.farmersdelight.common.crafting.ingredient.ItemAbilityIngredient": "f38b435c3f271341"
+      }
+    }
+  },
+  "cobbledex-modlist": {
+    "mixins": [
+      "cobbledex.PlatformHelperImplMixin"
+    ],
+    "tested": {
+      "cobbledex_rei_emi_jei": {
+        "com.cobbledex.platform.neoforge.PlatformHelperImpl": "14af36970434fb78",
+        "com.cobbledex.platform.PlatformHelper": "eccfaa1a0e43c1d4",
+        "com.cobbledex.JarDataCache": "90cbf838766ad576",
+        "com.cobbledex.ModFilter": "4895a3076799f0f1",
+        "com.cobbledex.PokemonSpriteAtlas": "7883e1fc09526b6b",
+        "com.cobbledex.SpreadsheetExporter": "0a9dccd4f24d35b8",
+        "com.cobbledex.server.ServerSyncRuntime": "574bb43b37defbb2",
+        "com.cobbledex.server.ServerSyncService": "8a4ad95bfbaffd57",
+        "com.cobbledex.sync.ClientSync": "32261046b85c99b5"
+      }
+    }
+  },
+  "cobbledex-names": {
+    "mixins": [
+      "cobbledex.SpeciesNameNormalizerMixin"
+    ],
+    "tested": {
+      "cobbledex_rei_emi_jei": {
+        "com.cobbledex.SpeciesNameNormalizer": "60140a7ef28daec3"
+      }
+    }
+  },
+  "cobbledex-keys": {
+    "mixins": [
+      "cobbledex.PokemonSpriteAtlasKeysMixin"
+    ],
+    "tested": {
+      "cobbledex_rei_emi_jei": {
+        "com.cobbledex.PokemonSpriteAtlas": "7883e1fc09526b6b",
+        "com.cobbledex.CobbleDexMod": "453d93f5b3db6cf7",
+        "com.cobbledex.SpawnDataIndex": "d9e9efab1b6caf33",
+        "com.cobbledex.CobbleDexDataQueries": "8f613c131260c8f9",
+        "com.cobbledex.CobbleDexDataSnapshot": "db9383cf0381fb74",
+        "com.cobbledex.PokemonItemCache": "ef4006cc1912630c",
+        "com.cobbledex.MaterialFormPolicy": "36e317aa5f887785",
+        "com.cobbledex.SpeciesNameNormalizer": "60140a7ef28daec3"
+      }
+    }
+  },
+  "cobbledex-emi": {
+    "mixins": [
+      "cobbledex.CobbleDexEMIPluginMixin",
+      "cobbledex.RecipeViewerReloaderMixin"
+    ],
+    "tested": {
+      "cobbledex_rei_emi_jei": {
+        "com.cobbledex.RecipeViewerReloader": "a32089121644e71b",
+        "com.cobbledex.RecipeViewerReloader$Viewer": "59aae8ff9940048a",
+        "com.cobbledex.emi.CobbleDexEMIPlugin": "8604e433d836b54e",
+        "com.cobbledex.SpawnDataIndex": "d9e9efab1b6caf33"
+      },
+      "emi": {
+        "dev.emi.emi.runtime.EmiReloadManager": "760b35bfea44f8fc",
+        "dev.emi.emi.runtime.EmiReloadManager$ReloadWorker": "3035a7fdf50ea2ad"
+      }
+    }
+  },
+  "cobbledex-icons": {
+    "mixins": [
+      "cobbledex.PokemonSpriteAtlasIconsMixin",
+      "cobbledex.IconCaptureMixin"
+    ],
+    "tested": {
+      "cobbledex_rei_emi_jei": {
+        "com.cobbledex.PokemonSpriteAtlas": "7883e1fc09526b6b",
+        "com.cobbledex.PokemonSpriteAtlas$CaptureJob": "7072190577417d61",
+        "com.cobbledex.IconCapture": "5daa8ed13e783c96",
+        "com.cobbledex.CobbleDexMod": "453d93f5b3db6cf7",
+        "com.cobbledex.neoforge.CobbleDexNeoForgeClient": "86b4e2a2cd251911",
+        "com.cobbledex.platform.PlatformHelper": "eccfaa1a0e43c1d4"
+      }
+    }
+  },
+  "voxy-textures": {
+    "mixins": [
+      "voxy.SoftwareRasterizerMixin",
+      "voxy.SoftwareModelTextureBakeryMixin",
+      "voxy.TextureAtlasMixin"
+    ],
+    "tested": {
+      "voxy": {
+        "me.cortex.voxy.client.core.model.bakery.SoftwareModelTextureBakery": "be6a3e232917c34a",
+        "me.cortex.voxy.client.core.model.bakery.SoftwareRasterizer": "fdb0af3a0840ab0a",
+        "me.cortex.voxy.client.core.model.ModelFactory": "e3377cbbabb96120",
+        "me.cortex.voxy.client.core.model.ModelBakerySubsystem": "4359a44fa56579c5"
+      },
+      "roxy": {
+        "net.rasanovum.roxy.bridge.RoxyTextureBridge": "5ee0cf22e0753d99"
+      }
+    }
+  },
+  "voxy-cleanup": {
+    "mixins": [
+      "voxy.VoxyRenderSystemMixin"
+    ],
+    "needs": "voxy-textures",
+    "tested": {
+      "voxy": {
+        "me.cortex.voxy.client.core.VoxyRenderSystem": "53e7e5c14a966262"
+      }
+    }
+  },
+  "voxy-resave": {
+    "mixins": [
+      "voxy.MapperMixin"
+    ],
+    "tested": {
+      "voxy": {
+        "me.cortex.voxy.common.world.other.Mapper": "cfc478f70dc3f2a9",
+        "me.cortex.voxy.common.world.other.Mapper$StateEntry": "87a8ba3a72fc436a"
+      },
+      "roxy": {
+        "net.rasanovum.roxy.bridge.RoxyMissingStateBridge": "65225debd97e958d"
+      }
+    }
+  },
+  "voxy-memory": {
+    "mixins": [
+      "voxy.WorldEngineMixin"
+    ],
+    "tested": {
+      "voxy": {
+        "me.cortex.voxy.common.world.WorldEngine": "c60d5aa18790aa2c",
+        "me.cortex.voxy.common.world.ActiveSectionTracker": "acde6aedaabc6b16",
+        "me.cortex.voxy.common.world.WorldSection": "32e71a7255e9a893"
+      }
+    }
+  },
+  "glow-layers": {
+    "mixins": [
+      "cobblemon.PosableModelMixin"
+    ],
+    "tested": {
+      "cobblemon": {
+        "com.cobblemon.mod.common.client.render.models.blockbench.PosableModel": "99188fd15976c541"
+      }
+    }
+  },
+  "footprints": {
+    "mixins": [
+      "softimprints.FirstPersonContactCapturerMixin",
+      "softimprints.ModelContactCapturePolicyMixin",
+      "softimprints.ModelContactSnapshotCacheAccessor",
+      "softimprints.ModelContactSnapshotCacheMixin"
+    ],
+    "tested": {
+      "softimprints": {
+        "com.nine.softimprints.core.contact.model.render.FirstPersonContactCapturer": "1978df2c7914b343",
+        "com.nine.softimprints.core.contact.model.ModelContactSnapshotCache": "51b099da813c0c50",
+        "com.nine.softimprints.core.contact.model.capture.ModelContactCapturePolicy": "b265e303b243ae2c",
+        "com.nine.softimprints.core.contact.model.capture.ModelContactCaptureDriver": "e507bdd7e0f2e089",
+        "com.nine.softimprints.core.track.ImprintEntityTracker": "3484c5161926b825",
+        "com.nine.softimprints.core.ImprintProcessor": "78ea75d9982c38a7",
+        "com.nine.softimprints.core.tick.ImprintTickHandler": "c4b87b0f29513ab0",
+        "com.nine.softimprints.mixin.feature.model.LivingEntityRendererMixin": "b1291c50712898ae",
+        "com.nine.softimprints.mixin.feature.model.GameRendererMixin": "b8d899aad3cbde09",
+        "com.nine.softimprints.core.track.MotionFrame": "cd25b64fe45ad85c",
+        "com.nine.softimprints.core.track.EntityMotionTracker": "cf22626bcc4387af",
+        "com.nine.softimprints.core.contact.model.ModelContactResolver": "3f31f9d3704edb9e",
+        "com.nine.softimprints.core.contact.model.snapshot.ModelContactSnapshotStore": "bc2b077f52925cde",
+        "com.nine.softimprints.core.contact.model.capture.ModelContactCapturePolicy$1": "36976ff1d5467e0c"
+      }
+    }
+  },
+  "gacha-machines": {
+    "mixins": [
+      "cobblegacha.MachineRendererMixin",
+      "cobblegacha.SodiumWorldRendererMixin"
+    ],
+    "tested": {
+      "cobbleserverutils": {
+        "com.cobbleserverutils.machine.client.MachineRenderer": "7d19be74f7694cda",
+        "com.cobbleserverutils.machine.client.MachineModel": "59f1c473b0464a04",
+        "com.cobbleserverutils.machine.MachineVariants": "ff747a76e20cad85",
+        "com.cobbleserverutils.machine.MachineEntity": "6982caef8a076cf6",
+        "com.cobbleserverutils.machine.client.MachineModel$Keys": "b3707833b72bac05"
+      },
+      "sodium": {
+        "net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer": "17306088639a4206"
+      },
+      "entityculling": {
+        "dev.tr7zw.entityculling.EntityCullingModBase": "a1990914af2523e6",
+        "dev.tr7zw.entityculling.EntityCullingMod": "1fb94bdc18f782f5",
+        "dev.tr7zw.entityculling.CullTask": "f18ac6898131e744",
+        "dev.tr7zw.entityculling.access.Cullable": "8cba8f3f44936189",
+        "dev.tr7zw.entityculling.mixin.CullableMixin": "c1e6cb544af8eeb8",
+        "dev.tr7zw.entityculling.versionless.Config": "c87b568c02a9e3ea",
+        "dev.tr7zw.entityculling.versionless.EntityCullingVersionlessBase": "3d40f2e273dfc309"
+      }
+    }
+  },
+  "backpack-looks": {
+    "mixins": [
+      "backpacks.BackpackItemOverrideListMixin",
+      "backpacks.BackpackItemStackRendererMixin",
+      "backpacks.BackpackLayerRendererMixin"
+    ],
+    "tested": {
+      "sophisticatedbackpacks": {
+        "net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackRenderInfo": "118134708113f5dd",
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackLayerRenderer": "ff7cd2fa19436d3d",
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackItemStackRenderer": "0fdfc7263524d36f",
+        "net.p3pp3rf1y.sophisticatedbackpacks.client.render.BackpackDynamicModel$BackpackItemOverrideList": "2f0cc76af3b6570f"
+      },
+      "sophisticatedcore": {
+        "net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo": "b70d06c6b323069f",
+        "net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo$ItemDisplayRenderInfo": "c930ff27c81a7198"
+      }
+    }
+  },
+  "menu-poses": {
+    "mixins": [
+      "fancymenu.PoseStackMixin",
+      "fancymenu.GuiGraphicsMixin"
+    ],
+    "tested": {
+      "fancymenu": {
+        "de.keksuccino.fancymenu.mixin.mixins.common.client.MixinPoseStack": "595df9215f9f051b",
+        "de.keksuccino.fancymenu.mixin.mixins.common.client.MixinGuiGraphics": "1d7234ca5347946c",
+        "de.keksuccino.fancymenu.util.rendering.RenderScaleUtil": "c3b4750294bd8d35",
+        "de.keksuccino.fancymenu.util.rendering.RenderTranslationUtil": "aa1947f59f91da71",
+        "de.keksuccino.fancymenu.util.rendering.RenderRotationUtil": "1cfec20e31775d92",
+        "de.keksuccino.fancymenu.util.rendering.GuiBlurRenderer": "125e8e443dcb4f08",
+        "de.keksuccino.fancymenu.util.rendering.SmoothCircleRenderer": "c883a3627038e0f8",
+        "de.keksuccino.fancymenu.util.rendering.SmoothImageCircleRenderer": "552a4faf68dbe91a",
+        "de.keksuccino.fancymenu.util.rendering.SmoothImageRectangleRenderer": "e0f97c0604188f27",
+        "de.keksuccino.fancymenu.util.rendering.SmoothRectangleRenderer": "08eb1b00e01f8721",
+        "de.keksuccino.fancymenu.customization.panorama.LocalTexturePanoramaRenderer": "15efb8abca5e559a",
+        "de.keksuccino.fancymenu.util.rendering.text.markdown.MarkdownRenderer": "aac490a6f86904e6"
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@ Small fixes for mods on Nimmerland SMP. Each one is separate, so take only what 
 | [Berry Pouch Integration 1.0.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.1) | Server | Puts berries from CobbleGacha Expanded 4.3 into the Berry Pouch and fixes the daily reward crash |
 | [Accessories Guard 0.2.0](accessories-guard/) | Server | Fixes the Accessories slot mismatch. If it still shows up, use `/accessoriesguard resync`. |
 | [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Players | Stops a Cobblemon 1.8.4 particle crash, such as the one in Hyperspace Lumiose |
+| [Client Boost 0.1.0](client-boost/) | Players | Shorter start, fewer freezes and more FPS with 23 fixes for the mods of the pack. Each fix has its own switch. |
 | [Incendium patcher 1.0.0-test](incendium/) | Server | Makes Incendium 5.4.4 lighter. You run it on your own Incendium file. |
 | [MCA Reborn × Easy Villagers](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/v0.1.0-alpha) | Server and players | Experimental: lets MCA 7.8.1 and Easy Villagers 1.1.49 run together |
 
