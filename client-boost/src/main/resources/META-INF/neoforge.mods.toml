@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="nimmerland_client_boost"
+version="0.1.0"
+displayName="Nimmerland Client Boost"
+description="Speed fixes for the mods of the pack. Each fix has its own switch and only runs with the mod version it was tested with."
+logoFile="nimmerland_client_boost_icon.png"
+
+[[mixins]]
+config="nimmerland_client_boost.mixins.json"
+
+[[dependencies.nimmerland_client_boost]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nimmerland_client_boost]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
