@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiGraphics.class)
 abstract class GuiGraphicsMixin {
-    // Everything in FancyMenu 3.9.14 that reads the notes draws with a GuiGraphics. The other constructor makes a new
+    // Everything in FancyMenu 3.11.2 that reads the notes draws with a GuiGraphics. The other constructor makes a new
     // pose and calls this one, so every pose has its mark before anything in a menu moves it.
     @Inject(method = "<init>(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)V",

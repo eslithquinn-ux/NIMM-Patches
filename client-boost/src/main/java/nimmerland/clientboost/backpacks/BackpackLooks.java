@@ -11,7 +11,7 @@ import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 
 /**
  * What a backpack looks like: its tanks, its battery, the item on its front, and whether it cooks or plays music.
- * Sophisticated Backpacks 3.26.19 keeps this packed in one component of the item. Every change puts a new object
+ * Sophisticated Backpacks 3.26.27 keeps this packed in one component of the item. Every change puts a new object
  * there, so a look belongs to that object: after a change it is read again, and two backpacks can only share a look
  * when they share the very same data. A look is for drawing. Nothing may change it.
  */

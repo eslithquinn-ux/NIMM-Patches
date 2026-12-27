@@ -1,8 +1,8 @@
-# Nimmerland Client Boost 0.1.0
+# Nimmerland Client Boost 0.1.1
 
 Speed patch for players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. It holds 23 fixes for the mods of the pack. Each fix has its own switch. The tables below name the mods and the tested versions. You do not need all of these mods: if one is missing, only its fixes are off.
 
-Put `nimmerland-client-boost-0.1.0.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
+Put `nimmerland-client-boost-0.1.1.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
 
 ## What you notice
 
@@ -29,7 +29,7 @@ On another PC the numbers will differ.
 | `cobblemon-animations` | Cobblemon 1.8.4 | Cobblemon read its animation files one after the other. They are now read on several processor cores at once. |
 | `zip-listing` | Minecraft 1.21.1 | For every folder it needed, Minecraft searched through all files of a zipped resource pack. Now Minecraft makes an index of each pack once after opening it, and looks there. |
 | `block-highlights` | Resourceful Lib 3.0.12 | The start waited while the outlines of some blocks were prepared. This now happens in the background. |
-| `backpack-shapes` | Sophisticated Backpacks 3.26.19 | Each time the models were loaded, the outlines of all backpack blocks in all their states were worked out. Now an outline is worked out when it is needed. Without ModernFix, Minecraft needs all of them when you enter a world, so the work only moves there. |
+| `backpack-shapes` | Sophisticated Backpacks 3.26.27 | Each time the models were loaded, the outlines of all backpack blocks in all their states were worked out. Now an outline is worked out when it is needed. Without ModernFix, Minecraft needs all of them when you enter a world, so the work only moves there. |
 | `unchanged-config` | Entity Texture Features 7.2.6 | The mod wrote its settings file again at every start. Now it writes only when something in it has changed. |
 | `cobbledex-modlist` | CobbleDex 2.32.18 | CobbleDex made a new list of all mods for every spawn file it read. Now it makes the list once. |
 
@@ -52,9 +52,9 @@ On another PC the numbers will differ.
 |---|---|---|
 | `glow-layers` | Cobblemon 1.8.4 with Iris 1.8.14-beta.1 | Cobblemon made new drawing instructions for every glowing part of a Pokémon in every frame, and Iris kept memory for each of them for some seconds. Now the same instructions are used again. |
 | `footprints` | Soft Imprints 2.8.0 | To find out where feet touch the ground, the mod drew you in first person and creatures in the air once more in every frame, unseen. Now this happens only when the result is used, and in the air at most once per tick. |
-| `gacha-machines` | CobbleGacha Expanded 4.3 (Nimm-v3), with Sodium 0.8.15 and EntityCulling 1.11.3 | Machines within 48 blocks were drawn even behind you or behind a wall. Now they are left out while you cannot see them. With a shader pack they still throw their shadow. |
-| `menu-poses` | FancyMenu 3.9.14 | FancyMenu noted place, size and rotation of everything that was drawn, also in the 3D world. Only menus and the HUD need these notes, so it now takes them only there. |
-| `backpack-looks` | Sophisticated Backpacks 3.26.19 | The look of a backpack was read from its data again in every frame. Now it is kept until the data changes. |
+| `gacha-machines` | CobbleGacha Expanded 4.3 (Nimm-v3 or v4), with Sodium 0.8.15 and EntityCulling 1.12.3 | Machines within 48 blocks were drawn even behind you or behind a wall. Now they are left out while you cannot see them. With a shader pack they still throw their shadow. |
+| `menu-poses` | FancyMenu 3.11.2 | FancyMenu noted place, size and rotation of everything that was drawn, also in the 3D world. Only menus and the HUD need these notes, so it now takes them only there. |
+| `backpack-looks` | Sophisticated Backpacks 3.26.27 | The look of a backpack was read from its data again in every frame. Now it is kept until the data changes. |
 | `cobbledex-icons` | CobbleDex 2.32.18 | After any change to mods or resource packs, CobbleDex drew all its Pokémon pictures again while you played. Now only changes that can affect Pokémon count. Drawing is faster, and it waits until a screen is open or you have not moved for three seconds. |
 
 ### Less memory
@@ -102,11 +102,11 @@ Put these JARs into `libs/`:
 - `Cobblemon-neoforge-1.8.4+1.21.1.jar`
 - `cobblemonintegrations-neoforge-1.21.1-1.1.8.jar`
 - `cobbledex-rei-emi-jei-neoforge-2.32.18.jar`
-- `CobbleGacha-Expanded-NeoForge-4.3-Nimm-v3.jar`
-- `sophisticatedbackpacks-1.21.1-3.26.19.2243.jar`
-- `sophisticatedcore-1.21.1-1.5.25.2451.jar`
+- `CobbleGacha-Expanded-NeoForge-4.3-Nimm-v4.jar`
+- `sophisticatedbackpacks-1.21.1-3.26.27.2292.jar`
+- `sophisticatedcore-1.21.1-1.5.53.2551.jar`
 - `softimprints-neoforge-1.21.1-2.8.0.jar`
-- `entityculling-neoforge-1.11.3-mc1.21.1.jar`
+- `entityculling-neoforge-1.12.3-mc1.21.1.jar`
 
 With Gradle 8.12.1 and Java 21 run `gradle build` here. It also runs two small tests. The first one checks that the list of fixes is complete and that every change in the code belongs to exactly one fix. The second one checks that the index of `zip-listing` finds the same files in the same order as a full search. The finished JAR holds no test classes and no code of other mods.
 

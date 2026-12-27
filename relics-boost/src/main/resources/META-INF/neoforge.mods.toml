@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="nimmerland_relics_boost"
-version="0.1.0"
+version="0.1.1"
 displayName="Nimmerland Relics Boost"
 description="Saves searches that Relics and Curios repeat many times with the same result."
 logoFile="nimmerland_relics_boost_icon.png"
@@ -15,7 +15,7 @@ config="nimmerland_relics_boost.mixins.json"
 [[dependencies.nimmerland_relics_boost]]
 modId="relics"
 type="required"
-versionRange="[0.12.13]"
+versionRange="[0.12.13],[0.12.15]"
 ordering="NONE"
 side="BOTH"
 

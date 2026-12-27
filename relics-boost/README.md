@@ -1,8 +1,8 @@
-# Nimmerland Relics Boost 0.1.0
+# Nimmerland Relics Boost 0.1.1
 
-Patch for servers and players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. Made for Relics 0.12.13 and Curios 9.6.1+1.21.1.
+Patch for servers and players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. Made for Relics 0.12.13 or 0.12.15 and Curios 9.6.1+1.21.1.
 
-Put `nimmerland-relics-boost-0.1.0.jar` into the `mods/` folder and restart. It works on one side alone too: the server and the players do not need to match. It saves nothing, so you can remove it at any time.
+Put `nimmerland-relics-boost-0.1.1.jar` into the `mods/` folder and restart. It works on one side alone too: the server and the players do not need to match. It saves nothing, so you can remove it at any time.
 
 The patch accepts only these exact versions of Relics and Curios. With any other version, the game does not start. Remove the patch before you update one of the two.
 
@@ -35,7 +35,7 @@ Time spent in these searches in the whole pack, on one Windows PC with an NVIDIA
 
 ## Build and verification
 
-Put four JARs in `libs/`: Relics 0.12.13, Curios 9.6.1+1.21.1, OctoLib 0.6.3.3 (needed by Relics) and Architectury 13.0.11 (needed by OctoLib). With Gradle 8.12.1 and Java 21 run `gradle build` and `gradle -PgameTests runGuardTest` here. The test uses an isolated server under `build/guard-test/`. The finished JAR holds no test classes and no code of other mods.
+Put four JARs in `libs/`: Relics 0.12.15, Curios 9.6.1+1.21.1, OctoLib 0.6.3.3 (needed by Relics) and Architectury 13.0.11 (needed by OctoLib). With Gradle 8.12.1 and Java 21 run `gradle build` and `gradle -PgameTests runGuardTest` here. The test uses an isolated server under `build/guard-test/`. The finished JAR holds no test classes and no code of other mods.
 
 There are three GameTests:
 
