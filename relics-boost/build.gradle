@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+group = 'nimmerland.relicsboost'
+version = '0.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Relics, Curios and what they require: OctoLib and Architectury. None of them goes into the finished JAR.
+def testMods = fileTree('libs') { include '*.jar' }
+dependencies { compileOnly testMods }
+
+neoForge {
+    version = '21.1.265'
+    mods { nimmerland_relics_boost { sourceSet sourceSets.main } }
+    if (project.hasProperty('gameTests')) {
+        runs {
+            guardTest {
+                server()
+                systemProperty 'neoforge.gameTestServer', 'true'
+                gameDirectory = file('build/guard-test')
+            }
+        }
+    }
+}
+
+if (project.hasProperty('gameTests')) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    def prepareMods = tasks.register('prepareGuardMods', Copy) {
+        from testMods
+        into 'build/guard-test/mods'
+    }
+    tasks.named('runGuardTest') { dependsOn prepareMods }
+}
+jar {
+    exclude '**/*GameTest*.class'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
