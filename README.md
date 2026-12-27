@@ -82,6 +82,10 @@ NIMM Patches exists to solve compatibility and performance problems encountered 
 
 A compatibility patch or integration **does not imply endorsement** by an upstream developer. Consult each project's original license and documentation; **this repository is not covered by one blanket license**. Any directory-specific license or modified-third-party license obligations still apply.
 
+## Adding or updating a patch
+
+Every patch mod carries the NIMM patch icon, so players can spot our patches in the mod list. Copy [`docs/icon.png`](docs/icon.png) into the mod, name it in `neoforge.mods.toml` and run `python3 tools/patch_icon.py check` before you push or release. The steps are in [AGENTS.md](AGENTS.md), and AI assistants have to follow them too.
+
 ## Issues, source & history
 
 Found a bug? [Open an issue](https://github.com/eslithquinn-ux/NIMM-Patches/issues) and include the **patch name and version**, relevant mod versions, client/server side, reproduction steps and a **redacted** log or Spark profile. Do not upload private player information or world saves.
