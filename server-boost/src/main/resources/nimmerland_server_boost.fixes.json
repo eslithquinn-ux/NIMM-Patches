@@ -1,0 +1,29 @@
+{
+  "autosave": {
+    "mixins": [
+      "autosave.AdvancementProgressAccessor",
+      "autosave.DimensionDataStorageAccessor",
+      "autosave.MinecraftServerMixin",
+      "autosave.PersistentEntitySectionManagerAccessor",
+      "autosave.PlayerAdvancementsMixin",
+      "autosave.PlayerDataStorageMixin",
+      "autosave.PlayerListAccessor",
+      "autosave.ServerLevelMixin"
+    ]
+  },
+  "sable-saving": {
+    "mixins": ["sable.SubLevelStorageFileMixin"],
+    "mod": "sable",
+    "tested": {
+      "dev.ryanhcode.sable.sublevel.storage.region.SubLevelStorageFile": "18f5b15dfb929419"
+    }
+  },
+  "sable-empty-worlds": {
+    "mixins": ["sable.RapierPhysicsPipelineMixin"],
+    "mod": "sable",
+    "tested": {
+      "dev.ryanhcode.sable.physics.impl.rapier.RapierPhysicsPipeline": "70987f797d23a067",
+      "dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem": "02829b6324953065"
+    }
+  }
+}
