@@ -4,9 +4,9 @@ license="MIT"
 
 [[mods]]
 modId="nimmerland_create_guard"
-version="0.1.0"
+version="0.2.0"
 displayName="Nimmerland Create Guard"
-description="Keeps Create's registrations complete and stops a printing Schematicannon from filling the memory."
+description="Keeps Create's registrations complete, stops a printing Schematicannon from filling the memory and makes funnels on big storages faster."
 logoFile="nimmerland_create_guard_icon.png"
 
 [[mixins]]
