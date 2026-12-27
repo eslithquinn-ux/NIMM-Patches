@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'nimmerland.relicsboost'
-version = '0.1.0'
+version = '0.1.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Relics, Curios and what they require: OctoLib and Architectury. None of them goes into the finished JAR.

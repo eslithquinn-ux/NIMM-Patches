@@ -17,11 +17,11 @@ Small fixes for mods on Nimmerland SMP. Each one is separate, so take only what 
 |---|---|---|
 | [Mounts Unified 1.3.1](mounts/v1.3.1/) | Server and players | Riding, shoulder mounts and model fixes for Cobblemon 1.8.4, including Lunala |
 | [Berry Pouch Integration 1.0.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.1) | Server | Puts berries from CobbleGacha Expanded 4.3 into the Berry Pouch and fixes the daily reward crash |
-| [Relics Boost 0.1.0](relics-boost/) | Server and players | Saves searches that Relics 0.12.13 and Curios 9.6.1 repeat many times per tick, for example for the Glitchy Mantle |
+| [Relics Boost 0.1.1](relics-boost/) | Server and players | Saves searches that Relics 0.12.13 or 0.12.15 and Curios 9.6.1 repeat many times per tick, for example for the Glitchy Mantle |
 | [Accessories Guard 0.2.0](accessories-guard/) | Server | Fixes the Accessories slot mismatch. If it still shows up, use `/accessoriesguard resync`. |
 | [Create Guard 0.1.0](create-guard/) | Server and players | Fixes a rare crash at the start when add-ons for Create 6.0.10 register blocks at the same time, and a memory leak with the Schematicannon |
 | [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Players | Stops a Cobblemon 1.8.4 particle crash, such as the one in Hyperspace Lumiose |
-| [Client Boost 0.1.0](client-boost/) | Players | Shorter start, fewer freezes and more FPS with 23 fixes for the mods of the pack. Each fix has its own switch. |
+| [Client Boost 0.1.1](client-boost/) | Players | Shorter start, fewer freezes and more FPS with 23 fixes for the mods of the pack. Each fix has its own switch. |
 | [Incendium patcher 1.0.0-test](incendium/) | Server | Makes Incendium 5.4.4 lighter. You run it on your own Incendium file. |
 | [MoreCulling Boost 0.1.0](moreculling-boost/) | Players | Shortens the start with MoreCulling 1.0.11. Remove it before you update MoreCulling. |
 | [MCA Reborn × Easy Villagers](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/v0.1.0-alpha) | Server and players | Experimental: lets MCA 7.8.1 and Easy Villagers 1.1.49 run together |

@@ -18,7 +18,7 @@ abstract class ClientBackpackShapeProviderMixin {
     @Shadow
     protected abstract VoxelShape computeShapeFromLoadedModel(Minecraft minecraft, BlockState state);
 
-    // Each time the models are loaded, Sophisticated Backpacks 3.26.19 works out the outlines of all states of its
+    // Each time the models are loaded, Sophisticated Backpacks 3.26.27 works out the outlines of all states of its
     // six backpack blocks. The models can also be asked later. With ModernFix only the states that are used ask for
     // one. Without it Minecraft asks for all of them when a world is entered, so the work only moves there.
     @Inject(method = "rebuildShapes", at = @At("HEAD"), cancellable = true, require = 1, allow = 1)

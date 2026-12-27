@@ -46,7 +46,7 @@ abstract class SodiumWorldRendererMixin {
         return ClientHooks.isBlockEntityRendererVisible(renderers, block, view);
     }
 
-    // Entity Culling 1.11.3 also looks for walls in front of blocks that ask to be drawn always, but then draws them
+    // Entity Culling 1.12.3 also looks for walls in front of blocks that ask to be drawn always, but then draws them
     // anyway. This is the question that it asks for all other blocks. It never marks a block from its list of
     // exceptions as hidden, so a machine in that list is only left out when it is outside of the view.
     @Unique

@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * FancyMenu 3.9.14 adds five methods to PoseStack that note the scale, translation and rotation after every step. It
+ * FancyMenu 3.11.2 adds five methods to PoseStack that note the scale, translation and rotation after every step. It
  * reads the notes only while it draws menus and the HUD, but the world is drawn with the same class, so every entity
  * and block entity pays for them in every frame. This puts "if this pose does not belong to a menu, return" in front
  * of the five methods. The mixin for PoseStack adds the mark, and the mixin for GuiGraphics sets it.
