@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "nimmerland.serverboost.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "nimmerland.serverboost.BoostPlugin",
+  "mixins": [
+    "autosave.AdvancementProgressAccessor",
+    "autosave.DimensionDataStorageAccessor",
+    "autosave.MinecraftServerMixin",
+    "autosave.PersistentEntitySectionManagerAccessor",
+    "autosave.PlayerAdvancementsMixin",
+    "autosave.PlayerDataStorageMixin",
+    "autosave.PlayerListAccessor",
+    "autosave.ServerLevelMixin",
+    "sable.RapierPhysicsPipelineMixin",
+    "sable.SubLevelStorageFileMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

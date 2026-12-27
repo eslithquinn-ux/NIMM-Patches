@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+group = 'nimmerland.serverboost'
+version = '0.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = '21.1.265'
+    mods { nimmerland_server_boost { sourceSet sourceSets.main } }
+    if (project.hasProperty('gameTests')) {
+        runs {
+            boostTest {
+                server()
+                systemProperty 'neoforge.gameTestServer', 'true'
+                gameDirectory = file('build/boost-test')
+            }
+        }
+    }
+}
+
+if (project.hasProperty('gameTests')) {
+    // The patch names Sable's classes as text, so only the server test needs Sable in libs/.
+    def testMods = fileTree('libs') { include '*.jar' }
+    sourceSets.main.java.srcDir 'src/gametest/java'
+    // Some of its classes are in a JAR inside of it. Only the test code is compiled against them.
+    def companion = tasks.register('testCompanion', Copy) {
+        from zipTree(fileTree('libs') { include 'sable-*.jar' }.singleFile)
+        include 'META-INF/jarjar/sable-companion-*.jar'
+        into layout.buildDirectory.dir('test-api')
+    }
+    dependencies {
+        compileOnly testMods
+        compileOnly fileTree('build/test-api') { include '**/*.jar' }
+    }
+    tasks.named('compileJava') { dependsOn companion }
+    def prepareMods = tasks.register('prepareBoostMods', Copy) {
+        from testMods
+        into 'build/boost-test/mods'
+    }
+    tasks.named('runBoostTest') { dependsOn prepareMods }
+}
+jar {
+    exclude '**/*GameTest*.class'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
