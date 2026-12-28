@@ -33,11 +33,13 @@ final class FixList {
     /**
      * @param mixins names below the package of the mixins
      * @param needs  a fix from further up in the list that has to run too, or null
+     * @param with   mod, then a fix from further up that has to run too if this mod is installed
      * @param tested mod, then class name, then the first 16 digits of the SHA-256 of the tested class file
      */
-    record Fix(List<String> mixins, String needs, Map<String, Map<String, String>> tested) {
+    record Fix(List<String> mixins, String needs, Map<String, String> with, Map<String, Map<String, String>> tested) {
         Fix {
             mixins = mixins == null ? List.of() : mixins;
+            with = with == null ? Map.of() : with;
             tested = tested == null ? Map.of() : tested;
         }
     }
@@ -63,7 +65,8 @@ final class FixList {
             String reason = null;
             if (!switchedOn(name, settings)) reason = "switched off";
             else if (fix.needs() != null && !running.containsKey(fix.needs())) reason = "it needs " + fix.needs();
-            else reason = difference(fix.tested());
+            else reason = missing(fix.with(), running.keySet());
+            if (reason == null) reason = difference(fix.tested());
             if (reason == null) running.put(name, fix);
             else LOG.info("{} is off: {}", name, reason);
         });
@@ -97,6 +100,16 @@ final class FixList {
         var all = System.getProperty("nimmerland.clientboost.all", settings.getProperty("all", "true"));
         var own = System.getProperty("nimmerland.clientboost." + name, settings.getProperty(name, all));
         return !own.trim().equalsIgnoreCase("false");
+    }
+
+    /** The first fix that is missing next to one of the installed mods, or null. */
+    private static String missing(Map<String, String> with, Set<String> running) {
+        for (var mod : with.entrySet()) {
+            if (LoadingModList.get().getModFileById(mod.getKey()) != null && !running.contains(mod.getValue())) {
+                return "with " + mod.getKey() + " it needs " + mod.getValue();
+            }
+        }
+        return null;
     }
 
     /** What is not as tested, or null. After an update of a mod, the new values for the list are in the log. */

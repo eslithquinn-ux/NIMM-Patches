@@ -191,13 +191,13 @@
     ],
     "tested": {
       "voxy": {
-        "me.cortex.voxy.client.core.model.bakery.SoftwareModelTextureBakery": "be6a3e232917c34a",
+        "me.cortex.voxy.client.core.model.bakery.SoftwareModelTextureBakery": "9aad5fb5fa2c222a",
         "me.cortex.voxy.client.core.model.bakery.SoftwareRasterizer": "fdb0af3a0840ab0a",
-        "me.cortex.voxy.client.core.model.ModelFactory": "e3377cbbabb96120",
+        "me.cortex.voxy.client.core.model.ModelFactory": "5051968bd46cf3d2",
         "me.cortex.voxy.client.core.model.ModelBakerySubsystem": "4359a44fa56579c5"
       },
       "roxy": {
-        "net.rasanovum.roxy.bridge.RoxyTextureBridge": "5ee0cf22e0753d99"
+        "net.rasanovum.roxy.bridge.RoxyTextureBridge": "f63fdf027a90dadc"
       }
     }
   },
@@ -208,7 +208,7 @@
     "needs": "voxy-textures",
     "tested": {
       "voxy": {
-        "me.cortex.voxy.client.core.VoxyRenderSystem": "53e7e5c14a966262"
+        "me.cortex.voxy.client.core.VoxyRenderSystem": "64d13f24aa1a6ca0"
       }
     }
   },
@@ -222,7 +222,7 @@
         "me.cortex.voxy.common.world.other.Mapper$StateEntry": "87a8ba3a72fc436a"
       },
       "roxy": {
-        "net.rasanovum.roxy.bridge.RoxyMissingStateBridge": "65225debd97e958d"
+        "net.rasanovum.roxy.bridge.RoxyMissingStateBridge": "a180701c6799cebd"
       }
     }
   },
@@ -245,6 +245,83 @@
     "tested": {
       "cobblemon": {
         "com.cobblemon.mod.common.client.render.models.blockbench.PosableModel": "99188fd15976c541"
+      }
+    }
+  },
+  "cobblemon-movements": {
+    "mixins": [
+      "cobblemon.BedrockKeyFrameBoneValueMixin",
+      "cobblemon.MolangBoneValueMixin"
+    ],
+    "tested": {
+      "cobblemon": {
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockKeyFrameBoneValue": "89fc720b5c047ea1",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.MolangBoneValue": "b6e3e49a6af0aa22",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.InterpolationMathKt": "100d1885d5dfd79e",
+        "com.cobblemon.mod.common.client.render.models.blockbench.bedrock.animation.BedrockAnimationKeyFrame": "0644c05f624cec93",
+        "com.bedrockk.molang.ast.NumberExpression": "1cab81292ced76bf",
+        "com.bedrockk.molang.ast.UnaryMinusExpression": "4040426b362ec291",
+        "com.bedrockk.molang.runtime.value.DoubleValue": "8240778b3769d876"
+      }
+    }
+  },
+  "matching-layers": {
+    "mixins": [
+      "sodium.BufferBuilderMixin"
+    ],
+    "tested": {
+      "sodium": {
+        "net.caffeinemc.mods.sodium.mixin.core.render.immediate.consumer.BufferBuilderMixin": "a5fdc8720cc0038b",
+        "net.caffeinemc.mods.sodium.client.render.vertex.buffer.BufferBuilderExtension": "4a38ebb5067a8bf1",
+        "net.caffeinemc.mods.sodium.client.render.vertex.serializers.VertexSerializerRegistryImpl": "2c040777606ac7de"
+      }
+    }
+  },
+  "shader-models": {
+    "mixins": [
+      "iris.BufferBuilderMixin"
+    ],
+    "needs": "matching-layers",
+    "tested": {
+      "iris": {
+        "net.irisshaders.iris.mixin.vertices.MixinBufferBuilder": "b7613492593a84bc",
+        "net.irisshaders.iris.vertices.IrisVertexFormats": "2126bc08c1c52f02",
+        "net.irisshaders.iris.vertices.sodium.ModelToEntityVertexSerializer": "b8592652bb203854",
+        "net.irisshaders.iris.Iris": "4712b94a7af4fcd6"
+      },
+      "sodium": {
+        "net.caffeinemc.mods.sodium.mixin.core.render.immediate.consumer.BufferBuilderMixin": "a5fdc8720cc0038b",
+        "net.caffeinemc.mods.sodium.client.render.vertex.buffer.BufferBuilderExtension": "4a38ebb5067a8bf1",
+        "net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter": "abe7f73b45198bb6"
+      }
+    }
+  },
+  "custom-models": {
+    "mixins": [
+      "modelfeatures.SodiumBridgeMixin"
+    ],
+    "with": {
+      "iris": "shader-models"
+    },
+    "tested": {
+      "entity_model_features": {
+        "traben.entity_model_features.models.parts.EMFSodiumVertexWriter": "f4aaacd0e3f10bb7",
+        "traben.entity_model_features.models.parts.EMFSodiumVertexWriter$Bridge": "fc2d88468e36d97b"
+      },
+      "sodium": {
+        "net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter": "abe7f73b45198bb6",
+        "net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex": "452fb6591c5097db"
+      }
+    }
+  },
+  "accessory-slots": {
+    "mixins": [
+      "accessories.AccessoriesCapabilityImplMixin"
+    ],
+    "tested": {
+      "accessories": {
+        "io.wispforest.accessories.impl.AccessoriesCapabilityImpl": "971d750e391bb183",
+        "io.wispforest.accessories.data.EntitySlotLoader": "96fbae3b7cd3a8c1"
       }
     }
   },

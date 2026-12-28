@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 
 @Mixin(targets = "me.cortex.voxy.common.world.other.Mapper", remap = false)
 abstract class MapperMixin {
-    // Stored terrain can hold blocks of mods that are gone. Roxy 0.4.2.1 keeps their entries as they are, but Voxy
+    // Stored terrain can hold blocks of mods that are gone. Roxy keeps their entries as they are, but Voxy
     // still marks the list as changed and saves all other entries again each time it opens the world. What really
     // changes is still saved: a block that Minecraft could convert sets the same mark in StateEntry.deserialize,
     // and new blocks and biomes are saved one by one when they turn up.

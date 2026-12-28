@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "me.cortex.voxy.client.core.model.bakery.SoftwareModelTextureBakery", remap = false)
 abstract class SoftwareModelTextureBakeryMixin {
-    // Voxy builds a new renderer at every join and change of dimension, and each time Roxy 0.4.2.1 reads the whole
+    // Voxy builds a new renderer at every join and change of dimension, and each time Roxy reads the whole
     // block atlas back from the graphics card. Apart from the frames of animated textures the atlas only changes
     // when the game loads its resources, so the last copy is right until then. TextureAtlasMixin drops it then.
     @WrapOperation(method = "setupTexture", at = @At(value = "INVOKE",

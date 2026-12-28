@@ -36,6 +36,7 @@ public final class FixListTest {
             var fix = entry.getValue();
             for (var mixin : fix.mixins()) check(inFixes.add(mixin), mixin + " belongs to two fixes");
             check(fix.needs() == null || earlier.contains(fix.needs()), name + " needs a fix that comes later");
+            check(earlier.containsAll(fix.with().values()), name + " needs a fix that comes later");
             for (var mod : fix.tested().values()) {
                 for (var hash : mod.values()) check(hash.matches("[0-9a-f]{16}"), name + " has a wrong hash");
             }
