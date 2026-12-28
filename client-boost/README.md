@@ -93,6 +93,8 @@ The first start writes `config/nimmerland_client_boost.properties`, which lists 
 voxy-memory=false
 ```
 
+A file from an older version stays as it is, so the lines of newer fixes are missing in it. These fixes are on. To switch one off, add its line yourself, or delete the file: the next start writes a complete one.
+
 The log shows `Running: ...` with all fixes that are on. For each other fix it says why it is off. Search the log for `Nimmerland Client Boost`.
 
 Three fixes need another one: if you switch off `voxy-textures`, `voxy-cleanup` is off too. If you switch off `matching-layers`, `shader-models` is off too. If Iris is installed and `shader-models` is off, `custom-models` is off too. All others work alone.
