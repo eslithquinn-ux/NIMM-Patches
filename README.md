@@ -23,6 +23,7 @@ These are **independent projects**, not one combined mod. Install only the fixes
 | [Relics Boost 0.1.1](relics-boost/) | Client and/or server | Reduces repeated searches in Relics and Curios, including Glitchy Mantle checks and creative-tab work. Supports the specifically tested Relics and Curios versions. |
 | [MoreCulling Boost 0.1.0](moreculling-boost/) | Client | Defers block-shape and texture checks until needed to reduce startup and resource-reload work. **Requires MoreCulling 1.0.11 exactly.** |
 | [Create Guard 0.2.0](create-guard/) | Client and/or server | Addresses a rare concurrent registration crash with Create 6.0.10 and a Schematicannon update-related client memory leak, and makes funnels with a filter faster on big storages. |
+| [Server Boost 0.1.0](server-boost/) | Server | Does the autosave in small steps, so the game no longer stands still every five minutes. Sable no longer writes flying builds that have not changed, and skips worlds without any. |
 | [Snowstorm Guard 1.0.0](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/snowstorm-guard-v1.0.0) | Client | Experimental protection against invalid disc-particle emitter bounds in Cobblemon 1.8.4, including a reported Hyperspace Lumiose crash. |
 
 ### Compatibility & gameplay

@@ -1,0 +1,27 @@
+modLoader="lowcodefml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="nimmerland_server_boost"
+version="0.1.0"
+displayName="Nimmerland Server Boost"
+description="Spreads the autosave over many ticks, so the game no longer stops for it, and saves work in Sable. Each fix has its own switch."
+logoFile="nimmerland_server_boost_icon.png"
+
+[[mixins]]
+config="nimmerland_server_boost.mixins.json"
+
+[[dependencies.nimmerland_server_boost]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.nimmerland_server_boost]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
