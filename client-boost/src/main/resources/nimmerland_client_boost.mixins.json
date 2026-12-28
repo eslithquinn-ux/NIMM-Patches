@@ -6,6 +6,8 @@
   "plugin": "nimmerland.clientboost.BoostPlugin",
   "client": [
     "accessories.AccessoriesCapabilityImplMixin",
+    "accessories.AccessoriesRenderLayerMixin",
+    "accessories.PositionCollectorMixin",
     "backpacks.BackpackItemOverrideListMixin",
     "backpacks.BackpackItemStackRendererMixin",
     "backpacks.BackpackLayerRendererMixin",

@@ -1,8 +1,8 @@
-# Nimmerland Client Boost 0.1.2
+# Nimmerland Client Boost 0.1.3
 
-Speed patch for players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. It holds 28 fixes for the mods of the pack. Each fix has its own switch. The tables below name the mods and the tested versions. You do not need all of these mods: if one is missing, only its fixes are off.
+Speed patch for players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. It holds 29 fixes for the mods of the pack. Each fix has its own switch. The tables below name the mods and the tested versions. You do not need all of these mods: if one is missing, only its fixes are off.
 
-Put `nimmerland-client-boost-0.1.2.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
+Put `nimmerland-client-boost-0.1.3.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
 
 ## What you notice
 
@@ -18,6 +18,10 @@ The numbers come from one Windows PC with an NVIDIA graphics card, in singleplay
 | FPS after a change of dimension | 23 | 70 |
 
 On another PC the numbers will differ.
+
+### New in 0.1.3: the Accessories screen is no longer empty
+
+With a backpack, a mega bracelet or a Rotom Phone in an accessory slot, the Accessories screen showed your character once and nothing else: no items, no slots, no buttons. `accessory-screen` repairs that. Nothing was ever lost, it was only not drawn.
 
 ### New in 0.1.2: less work for each player and creature
 
@@ -77,6 +81,12 @@ Shader packs that give creatures a shadow prepare each of them twice, so there t
 | `menu-poses` | FancyMenu 3.11.2 | FancyMenu noted place, size and rotation of everything that was drawn, also in the 3D world. Only menus and the HUD need these notes, so it now takes them only there. |
 | `backpack-looks` | Sophisticated Backpacks 3.26.27 | The look of a backpack was read from its data again in every frame. Now it is kept until the data changes. |
 | `cobbledex-icons` | CobbleDex 2.32.18 | After any change to mods or resource packs, CobbleDex drew all its Pokémon pictures again while you played. Now only changes that can affect Pokémon count. Drawing is faster, and it waits until a screen is open or you have not moved for three seconds. |
+
+### Repairs
+
+| Fix | Mod | What was wrong, and what changes |
+|---|---|---|
+| `accessory-screen` | Accessories 1.1.0-beta.54 with Sodium 0.8.15 | The Accessories screen notes where each worn accessory is drawn. Sodium renamed the method it uses for that, so every accessory that is drawn like an item stopped with an error, and everything after it landed far outside the screen. Now the method has the right name, and an accessory with an error can no longer spoil the rest of the picture. |
 
 ### Less memory
 
@@ -145,5 +155,7 @@ In the game, version 0.1.2 on a Linux test machine without a graphics card: the 
 - **`custom-models`, `shader-models` and `accessory-slots`:** players and ten kinds of creatures were drawn with and without the fixes, with no shaders and with a shader pack, and every face was compared. No corner had moved by more than 0.0000003 blocks. Colour, light and the values for shaders were the same, except for a helper value ("tangent") on faces that show no piece of the picture anyway.
 - **`matching-layers`:** twelve creatures and Pokémon with enchanted armor, an outline or glowing lines were photographed and compared with pictures for which Minecraft calculated every corner itself. Without shaders, up to 452 pixels of one creature were wrong before, and now at most 3. With the shader pack MakeUp UltraFast, it is at most 3 as well. Complementary Reimagined lets armor sparkle anew in every picture; apart from that, nothing looked different. Enchanted items in the hotbar and in the hand look the same as before.
 - **`voxy-textures`, `voxy-cleanup` and `voxy-resave` with Roxy 0.5.0:** a field with all 18,872 blocks was photographed from 330 blocks away, where Voxy draws it, with and without the fixes, and with them again after a visit to the Nether. The blocks looked the same. Five changes of dimension after the first one stopped the game for 25 seconds in total instead of 46, in one run each on the slow test machine. The first change took 39 seconds in both runs, because Xaero's World Map looked at each of these blocks for the first time.
+
+In the game, version 0.1.3 on the same Linux test machine: with a backpack, a mega bracelet or a Rotom Phone worn, the older Accessories screen stayed empty and the newer one lacked the inventory. With the fix both screens are complete, also with eight accessories at once, and the log has no more errors about them. `accessory-screen` does nothing unless an Accessories screen is open, apart from one check per drawn accessory.
 
 Not tested: a real server with several players, and the new fixes of 0.1.2 on a real graphics card. The gain of `backpack-looks` was not measured. `voxy-resave` helps only if the stored far terrain holds blocks of removed mods.
