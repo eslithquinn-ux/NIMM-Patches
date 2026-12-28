@@ -30,6 +30,7 @@ These are **independent projects**, not one combined mod. Install only the fixes
 
 | Patch | Install on | Purpose |
 | --- | --- | --- |
+| [Welcome Back 0.1.0](welcome-back/) | Client | At the first start of a new Nimmerland, finds the older one and brings keybinds, settings, map, waypoints and server list over with one click. |
 | [Accessories Guard 0.2.0](accessories-guard/) | Server | Helps recover from Accessories slot-count desynchronization without requiring players to rejoin; includes `/accessoriesguard resync`. |
 | [Berry Pouch Integration 1.0.1](https://github.com/eslithquinn-ux/NIMM-Patches/releases/tag/berry-pouch-integration-v1.0.1) | Server | Integrates CobbleGacha Expanded 4.3 berries with Berry Pouch and fixes a daily-reward claiming crash. **Live testing remains pending.** |
 | [Mounts Unified 1.3.1](mounts/v1.3.1/) | Server and client (Paxi) | Combined Cobblemon riding and shoulder-mount data/resource pack, including a Lunala seat correction and compatibility adjustments for custom models. |
