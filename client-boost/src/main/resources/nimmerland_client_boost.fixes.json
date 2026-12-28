@@ -314,6 +314,21 @@
       }
     }
   },
+  "accessory-screen": {
+    "mixins": [
+      "accessories.PositionCollectorMixin",
+      "accessories.AccessoriesRenderLayerMixin"
+    ],
+    "tested": {
+      "accessories": {
+        "io.wispforest.accessories.client.MPOATVConstructingVertexConsumer": "72be1ff4281cd554",
+        "io.wispforest.accessories.client.AccessoriesRenderLayer": "5c4bc6886a76a622"
+      },
+      "sodium": {
+        "net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter": "abe7f73b45198bb6"
+      }
+    }
+  },
   "accessory-slots": {
     "mixins": [
       "accessories.AccessoriesCapabilityImplMixin"
