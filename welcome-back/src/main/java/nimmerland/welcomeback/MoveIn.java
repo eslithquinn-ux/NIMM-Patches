@@ -1,6 +1,9 @@
 package nimmerland.welcomeback;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileVisitResult;
@@ -17,18 +20,21 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Pattern;
 
 /** Finds older Nimmerland folders and copies a player's own things out of them. Only reads the old folder. No Minecraft classes in here. */
 final class MoveIn {
     record Old(Path folder, String name, FileTime played) {}
 
-    /** Copied in this order. The last two can be big and are left out if the disk is too full. */
-    private static final List<String> FOLDERS = List.of("xaero", "schematics", "screenshots", "saves");
-    private static final Set<String> CAN_STAY = Set.of("screenshots", "saves");
-    /** These lines of options.txt belong to the pack and not to the player. */
+    /** Copied in this order. The later ones can be big and are left out if the disk is too full. */
+    private static final List<String> FOLDERS = List.of("xaero", "schematics", "resourcepacks", "shaderpacks", "screenshots", "saves");
+    private static final Set<String> CAN_STAY = Set.of("resourcepacks", "shaderpacks", "screenshots", "saves");
+    /** These lines of options.txt come from the new pack. The player's own packs, "file/...", are added on top of them. */
     private static final Set<String> PACK_LINES = Set.of("resourcePacks", "incompatibleResourcePacks");
+    private static final Pattern VERSION = Pattern.compile("[\\s_-]*v?\\d.*$");
     private static final long SPARE = 2L << 30;
 
     final AtomicLong copied = new AtomicLong();
@@ -103,7 +109,8 @@ final class MoveIn {
         Files.createDirectories(note(game).getParent());
         Files.writeString(note(game), "running\n");
         Map<String, Long> sizes = new LinkedHashMap<>();
-        for (String f : FOLDERS) if (Files.isDirectory(old.resolve(f))) sizes.put(f, size(real(old.resolve(f))));
+        Set<Path> skip = ours(old, game);
+        for (String f : FOLDERS) if (Files.isDirectory(old.resolve(f))) sizes.put(f, size(real(old.resolve(f)), skip));
         long room = Files.getFileStore(game).getUsableSpace() - SPARE;
         for (var e : List.copyOf(sizes.entrySet())) {
             if (e.getValue() > room) {
@@ -113,9 +120,41 @@ final class MoveIn {
             } else room -= e.getValue();
         }
         total = sizes.values().stream().mapToLong(Long::longValue).sum();
-        for (String f : sizes.keySet()) copyFolder(real(old.resolve(f)), game.resolve(f));
+        for (String f : sizes.keySet()) copyFolder(real(old.resolve(f)), game.resolve(f), skip);
         Path servers = old.resolve("servers.dat");
         if (Files.isRegularFile(servers) && !Files.exists(game.resolve("servers.dat"))) copyFile(servers, game.resolve("servers.dat"));
+    }
+
+    /** Things in the old pack folders that must not come along: any version of a pack the new Nimmerland switches on itself, and the launcher's own notes. */
+    private static Set<Path> ours(Path old, Path game) {
+        List<String> shipped = list(game.resolve("config/paxi/resourcepacks")).stream().map(p -> packName(p.getFileName().toString())).filter(n -> !n.isEmpty()).toList();
+        Set<Path> skip = new LinkedHashSet<>();
+        for (Path p : list(real(old.resolve("resourcepacks")))) {
+            String n = packName(p.getFileName().toString());
+            if (shipped.stream().anyMatch(n::startsWith)) skip.add(p);
+        }
+        for (String f : List.of("resourcepacks", "shaderpacks")) skip.add(real(old.resolve(f)).resolve(".index"));
+        return skip;
+    }
+
+    /** "Nimm-Resources-v1.16.zip" and "nimm resources v1.2 (1).zip" are both "nimmresources". */
+    private static String packName(String file) {
+        String n = file.toLowerCase(Locale.ROOT).replaceFirst("\\.(zip|jar)$", "");
+        return VERSION.matcher(n).replaceFirst("").replaceAll("[\\s_-]", "");
+    }
+
+    /** The shader the player had chosen, or "" if there was none or it isn't here. */
+    static String shader(Path old, Path game) {
+        Path file = old.resolve("config/iris.properties");
+        if (!Files.isRegularFile(file)) return "";
+        Properties p = new Properties();
+        try (Reader in = Files.newBufferedReader(file, StandardCharsets.ISO_8859_1)) {
+            p.load(in);
+            String name = p.getProperty("shaderPack", "").trim();
+            return !name.isEmpty() && Files.exists(game.resolve("shaderpacks").resolve(name)) ? name : "";
+        } catch (IOException | IllegalArgumentException e) {
+            return "";
+        }
     }
 
     static void done(Path game, String answer) throws IOException {
@@ -123,19 +162,38 @@ final class MoveIn {
         Files.writeString(note(game), answer + "\n\nNimmerland Welcome Back asks only once. Delete this file to be asked again in a game folder that hasn't been played yet.\n");
     }
 
-    /** The player's old options, with the resource pack lines of the new pack. */
-    static String options(String old, String now) {
-        Map<String, String> pack = new LinkedHashMap<>();
-        now.lines().forEach(l -> { if (PACK_LINES.contains(name(l))) pack.put(name(l), l); });
+    /** The player's old options. The resource packs are those of the new pack, then the player's own in their old order, as far as they are in the folder. */
+    static String options(String old, String now, Path packs) {
         StringBuilder out = new StringBuilder();
         old.lines().filter(l -> !PACK_LINES.contains(name(l))).forEach(l -> out.append(l).append('\n'));
-        pack.values().forEach(l -> out.append(l).append('\n'));
+        now.lines().filter(l -> PACK_LINES.contains(name(l))).forEach(l -> {
+            Set<String> all = new LinkedHashSet<>(names(l));
+            old.lines().filter(o -> name(o).equals(name(l))).forEach(o -> names(o).stream().filter(n -> isHere(n, packs)).forEach(all::add));
+            out.append(name(l)).append(':').append(new Gson().toJson(all)).append('\n');
+        });
         return out.toString();
+    }
+
+    private static List<String> names(String line) {
+        try {
+            String[] all = new Gson().fromJson(line.substring(line.indexOf(':') + 1), String[].class);
+            return all == null ? List.of() : java.util.Arrays.stream(all).filter(java.util.Objects::nonNull).toList();
+        } catch (JsonParseException e) {
+            return List.of();
+        }
+    }
+
+    private static boolean isHere(String pack, Path packs) {
+        try {
+            return pack.startsWith("file/") && Files.exists(packs.resolve(pack.substring(5)));
+        } catch (java.nio.file.InvalidPathException e) {
+            return false;
+        }
     }
 
     static void copyOptions(Path old, Path game) throws IOException {
         Path now = game.resolve("options.txt");
-        String merged = options(Files.readString(old.resolve("options.txt"), StandardCharsets.UTF_8), Files.exists(now) ? Files.readString(now, StandardCharsets.UTF_8) : "");
+        String merged = options(Files.readString(old.resolve("options.txt"), StandardCharsets.UTF_8), Files.exists(now) ? Files.readString(now, StandardCharsets.UTF_8) : "", game.resolve("resourcepacks"));
         Path part = game.resolve("options.txt.part");
         Files.writeString(part, merged, StandardCharsets.UTF_8);
         Files.move(part, now, StandardCopyOption.REPLACE_EXISTING);
@@ -146,26 +204,31 @@ final class MoveIn {
         return i < 0 ? line : line.substring(0, i);
     }
 
-    private static long size(Path folder) throws IOException {
+    private static long size(Path folder, Set<Path> skip) throws IOException {
         long[] sum = {0};
         Files.walkFileTree(folder, new SimpleFileVisitor<>() {
+            @Override public FileVisitResult preVisitDirectory(Path p, BasicFileAttributes a) {
+                return skip.contains(p) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+            }
+
             @Override public FileVisitResult visitFile(Path p, BasicFileAttributes a) {
-                if (a.isRegularFile()) sum[0] += a.size();
+                if (a.isRegularFile() && !skip.contains(p)) sum[0] += a.size();
                 return FileVisitResult.CONTINUE;
             }
         });
         return sum[0];
     }
 
-    private void copyFolder(Path from, Path to) throws IOException {
+    private void copyFolder(Path from, Path to, Set<Path> skip) throws IOException {
         Files.walkFileTree(from, new SimpleFileVisitor<>() {
             @Override public FileVisitResult preVisitDirectory(Path p, BasicFileAttributes a) throws IOException {
+                if (skip.contains(p)) return FileVisitResult.SKIP_SUBTREE;
                 Files.createDirectories(to.resolve(from.relativize(p).toString()));
                 return FileVisitResult.CONTINUE;
             }
 
             @Override public FileVisitResult visitFile(Path p, BasicFileAttributes a) throws IOException {
-                if (!a.isRegularFile()) return FileVisitResult.CONTINUE;
+                if (!a.isRegularFile() || skip.contains(p)) return FileVisitResult.CONTINUE;
                 Path target = to.resolve(from.relativize(p).toString());
                 if (!Files.exists(target)) copyFile(p, target);
                 copied.addAndGet(a.size());
@@ -181,7 +244,7 @@ final class MoveIn {
         Files.move(part, to);
     }
 
-    private static List<Path> list(Path folder) {
+    static List<Path> list(Path folder) {
         List<Path> out = new ArrayList<>();
         if (Files.isDirectory(folder)) try (DirectoryStream<Path> s = Files.newDirectoryStream(folder)) {
             s.forEach(out::add);

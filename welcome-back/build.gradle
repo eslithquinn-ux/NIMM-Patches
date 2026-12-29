@@ -1,9 +1,9 @@
 plugins {
     id 'java'
-    id 'net.neoforged.moddev' version '2.0.107'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'nimmerland.welcomeback'
-version = '0.1.0'
+version = '0.2.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
@@ -14,10 +14,11 @@ neoForge {
 // Plain Java test: finds old folders of each launcher, copies the right files and never touches the old ones.
 def moveInTest = tasks.register('moveInTest', JavaExec) {
     dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath
     mainClass = 'nimmerland.welcomeback.MoveInTest'
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     workingDir = temporaryDir
+    environment 'LC_ALL', 'C.UTF-8' // pack names with special characters
 }
 tasks.named('check') { dependsOn moveInTest }
 jar {

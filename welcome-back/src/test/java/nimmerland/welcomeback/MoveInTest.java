@@ -38,7 +38,7 @@ public final class MoveInTest {
         root = Files.createTempDirectory("welcome");
         Path home = root.resolve("home");
         // Prism, with both names of the inner folder, a foreign pack and an instance that was never started
-        put("prism/instances/Old/minecraft/options.txt", "fov:0.5\nresourcePacks:[\"file/old.zip\"]\nkey_a:x\n");
+        put("prism/instances/Old/minecraft/options.txt", "fov:0.5\nresourcePacks:[\"vanilla\",\"old_mod\",\"file/§6Top.zip\",\"file/gone.zip\",\"file/Nimm-Resources-v1.10-test.zip\",\"file/It\\u0027s mine\"]\nincompatibleResourcePacks:[\"file/§6Top.zip\",\"file/gone.zip\"]\nkey_a:x\n");
         put("prism/instances/Old/minecraft/mods/nimmermore-0.3.jar", "");
         put("prism/instances/Older/.minecraft/options.txt", "");
         put("prism/instances/Older/.minecraft/mods/Nimmerland-Snowstorm-Guard-1.0.0.jar", "");
@@ -46,7 +46,7 @@ public final class MoveInTest {
         put("prism/instances/Other pack/minecraft/options.txt", "");
         put("prism/instances/Other pack/minecraft/mods/create.jar", "");
         put("prism/instances/Never/minecraft/mods/nimmermore-0.4.jar", "");
-        put("prism/instances/New/minecraft/options.txt", "fov:0.0\nresourcePacks:[\"vanilla\"]\n");
+        put("prism/instances/New/minecraft/options.txt", "fov:0.0\nresourcePacks:[\"vanilla\",\"tips\"]\nincompatibleResourcePacks:[]\n");
         put("prism/instances/New/minecraft/mods/nimmermore-0.5.jar", "");
         is(names("prism/instances/New/minecraft", home), List.of("Old", "Older"), "Prism: newest first, no foreign pack, not itself");
         put("home/.local/share/ModrinthApp/profiles/Nimmerland/options.txt", "");
@@ -64,6 +64,21 @@ public final class MoveInTest {
         put("prism/instances/Old/minecraft/saves/World/level.dat", "level");
         put("prism/instances/Old/minecraft/config/secret.txt", "old config");
         put("prism/instances/New/minecraft/xaero/minimap/backup/x.txt", "");
+        String o = "prism/instances/Old/minecraft/", w = "prism/instances/New/minecraft/";
+        put(o + "resourcepacks/§6Top.zip", "top");
+        put(o + "resourcepacks/It's mine/pack.mcmeta", "folder pack");
+        put(o + "resourcepacks/Not switched on.zip", "off");
+        put(o + "resourcepacks/Nimm-Resources-v1.10-test.zip", "ours, old");
+        put(o + "resourcepacks/nimm resources v1.16 (1).zip", "ours, old");
+        put(o + "resourcepacks/Nimm-Resources/pack.mcmeta", "ours, unpacked");
+        put(o + "resourcepacks/.index/x.pw.toml", "launcher");
+        put(o + "shaderpacks/Mine.zip", "shader");
+        put(o + "shaderpacks/Mine.zip.txt", "SHADOWS=2");
+        put(o + "shaderpacks/photon_v1.4.zip", "old photon");
+        put(o + "shaderpacks/photon_v1.4.zip.txt", "CLOUDS=1");
+        put(o + "config/iris.properties", "enableShaders=true\nshaderPack=Mine.zip\n");
+        put(w + "config/paxi/resourcepacks/Nimm-Resources-v1.16.zip", "ours");
+        put(w + "shaderpacks/photon_v1.4.zip", "new photon");
         Map<String, String> before = state(old);
         is(MoveIn.isNew(now), true, "new folder is new");
         is(MoveIn.isNew(old), false, "played folder is not new");
@@ -73,7 +88,13 @@ public final class MoveInTest {
         MoveIn.copyOptions(old, now);
         MoveIn.done(now, "yes");
         is(MoveIn.isNew(now), false, "asks only once");
-        is(Files.readString(now.resolve("options.txt")), "fov:0.5\nkey_a:x\nresourcePacks:[\"vanilla\"]\n", "options: the player's, resource packs of the new pack");
+        is(Files.readString(now.resolve("options.txt")), "fov:0.5\nkey_a:x\nresourcePacks:[\"vanilla\",\"tips\",\"file/§6Top.zip\",\"file/It\\u0027s mine\"]\nincompatibleResourcePacks:[\"file/§6Top.zip\"]\n", "options: the player's, resource packs of the new pack and then the player's own that are there");
+        is(MoveIn.list(now.resolve("resourcepacks")).stream().map(p -> p.getFileName().toString()).sorted().toList(), List.of("It's mine", "Not switched on.zip", "§6Top.zip"), "resource packs: all but old copies of ours and the launcher's notes");
+        is(Files.readString(now.resolve("shaderpacks/Mine.zip.txt")), "SHADOWS=2", "shaders with their settings");
+        is(Files.readString(now.resolve("shaderpacks/photon_v1.4.zip")), "new photon", "a shader of the new pack is not replaced");
+        is(Files.readString(now.resolve("shaderpacks/photon_v1.4.zip.txt")), "CLOUDS=1", "but gets the player's settings");
+        is(MoveIn.shader(old, now), "Mine.zip", "the old shader is known");
+        is(MoveIn.shader(root.resolve("prism/instances/Older/.minecraft"), now), "", "no shader chosen");
         is(Files.readString(now.resolve("xaero/world-map/Multiplayer_a/null/0_0.zip")), "map", "map");
         is(Files.readString(now.resolve("xaero/minimap/Multiplayer_a/waypoints.txt")), "home", "waypoints");
         is(Files.readString(now.resolve("servers.dat")), "servers", "server list");
