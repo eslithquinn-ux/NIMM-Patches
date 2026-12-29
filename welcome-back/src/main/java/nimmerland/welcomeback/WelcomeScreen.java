@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 
 final class WelcomeScreen extends Screen {
     private enum Step { ASK, BUSY, DONE, FAILED }
@@ -81,16 +82,22 @@ final class WelcomeScreen extends Screen {
                 // the settings come even if a folder could not be copied
                 MoveIn.copyOptions(old.folder(), WelcomeBack.GAME);
                 String language = minecraft.options.languageCode;
+                List<String> packs = List.copyOf(minecraft.options.resourcePacks);
                 minecraft.options.load();
                 minecraft.resizeDisplay();
                 if (problem != null) throw problem;
                 MoveIn.done(WelcomeBack.GAME, "yes");
                 WelcomeBack.LOG.info("Brought {} MB over from {}", move.copied.get() >> 20, old.name());
+                chooseShader(MoveIn.shader(old.folder(), WelcomeBack.GAME));
                 show(Step.DONE);
-                if (!language.equals(minecraft.options.languageCode)) {
-                    minecraft.getLanguageManager().setSelected(minecraft.options.languageCode);
+                boolean newLanguage = !language.equals(minecraft.options.languageCode);
+                if (newLanguage) minecraft.getLanguageManager().setSelected(minecraft.options.languageCode);
+                // the game only knows the packs that were there when it started
+                if (!packs.equals(minecraft.options.resourcePacks)) {
+                    minecraft.getResourcePackRepository().reload();
+                    minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
                     minecraft.reloadResourcePacks();
-                }
+                } else if (newLanguage) minecraft.reloadResourcePacks();
             } catch (Throwable e) {
                 WelcomeBack.LOG.error("Could not bring everything over", e);
                 Throwable cause = e;
@@ -99,6 +106,18 @@ final class WelcomeScreen extends Screen {
                 show(Step.FAILED);
             }
         }, minecraft);
+    }
+
+    /** Only chosen, not switched on: shaders stay off until the player wants them. Iris holds its settings in memory, so its file can't just be written. */
+    private static void chooseShader(String name) {
+        if (name.isEmpty() || !ModList.get().isLoaded("iris")) return;
+        try {
+            Object config = Class.forName("net.irisshaders.iris.Iris").getMethod("getIrisConfig").invoke(null);
+            config.getClass().getMethod("setShaderPackName", String.class).invoke(config, name);
+            config.getClass().getMethod("save").invoke(config);
+        } catch (ReflectiveOperationException e) {
+            WelcomeBack.LOG.warn("Could not choose the old shader {}", name, e);
+        }
     }
 
     private void show(Step next) {
