@@ -238,6 +238,17 @@
       }
     }
   },
+  "voxy-graphics-memory": {
+    "mixins": [
+      "voxy.RenderResourceReuseMixin"
+    ],
+    "tested": {
+      "voxy": {
+        "me.cortex.voxy.client.core.RenderResourceReuse": "00b1a91b0997bd6f",
+        "me.cortex.voxy.client.core.gl.Capabilities": "bcbfbc302bf5d82a"
+      }
+    }
+  },
   "glow-layers": {
     "mixins": [
       "cobblemon.PosableModelMixin"

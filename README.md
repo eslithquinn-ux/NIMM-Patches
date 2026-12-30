@@ -19,7 +19,7 @@ These are **independent projects**, not one combined mod. Install only the fixes
 
 | Patch | Install on | Purpose |
 | --- | --- | --- |
-| [Client Boost 0.1.3](client-boost/) | Client | 29 individually configurable fixes for startup, rendering, resource loading, memory use and stuttering across mods in the Nimmerland pack. Also repairs the empty Accessories screen. |
+| [Client Boost 0.1.4](client-boost/) | Client | 30 individually configurable fixes for startup, rendering, resource loading, memory use and stuttering across mods in the Nimmerland pack. Also repairs the empty Accessories screen. |
 | [Relics Boost 0.1.1](relics-boost/) | Client and/or server | Reduces repeated searches in Relics and Curios, including Glitchy Mantle checks and creative-tab work. Supports the specifically tested Relics and Curios versions. |
 | [MoreCulling Boost 0.1.0](moreculling-boost/) | Client | Defers block-shape and texture checks until needed to reduce startup and resource-reload work. **Requires MoreCulling 1.0.11 exactly.** |
 | [Create Guard 0.2.0](create-guard/) | Client and/or server | Addresses a rare concurrent registration crash with Create 6.0.10 and a Schematicannon update-related client memory leak, and makes funnels with a filter faster on big storages. |

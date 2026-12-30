@@ -43,6 +43,7 @@
     "softimprints.ModelContactSnapshotCacheMixin",
     "texturefeatures.TConfigHandlerMixin",
     "voxy.MapperMixin",
+    "voxy.RenderResourceReuseMixin",
     "voxy.SoftwareModelTextureBakeryMixin",
     "voxy.SoftwareRasterizerMixin",
     "voxy.TextureAtlasMixin",

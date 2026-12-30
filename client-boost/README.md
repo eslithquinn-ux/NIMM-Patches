@@ -1,8 +1,8 @@
-# Nimmerland Client Boost 0.1.3
+# Nimmerland Client Boost 0.1.4
 
-Speed patch for players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. It holds 29 fixes for the mods of the pack. Each fix has its own switch. The tables below name the mods and the tested versions. You do not need all of these mods: if one is missing, only its fixes are off.
+Speed patch for players, for Minecraft 1.21.1, Java 21 and NeoForge 21.1.265. It holds 30 fixes for the mods of the pack. Each fix has its own switch. The tables below name the mods and the tested versions. You do not need all of these mods: if one is missing, only its fixes are off.
 
-Put `nimmerland-client-boost-0.1.3.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
+Put `nimmerland-client-boost-0.1.4.jar` into the `mods/` folder and restart. Servers do not need it, and it does nothing there. It changes no other mod's file and no world, so you can remove it at any time.
 
 ## What you notice
 
@@ -18,6 +18,10 @@ The numbers come from one Windows PC with an NVIDIA graphics card, in singleplay
 | FPS after a change of dimension | 23 | 70 |
 
 On another PC the numbers will differ.
+
+### New in 0.1.4: the far terrain leaves room on smaller AMD cards
+
+Voxy, the mod that draws the far terrain, reserves up to 4 GB of graphics memory at once. On NVIDIA cards it looks at the free memory first, on AMD cards it does not. A player with an AMD RX 5500 had 0 to 4 FPS and a crash inside the graphics driver while Voxy held 4 GB. `voxy-graphics-memory` now asks AMD cards too and makes Voxy take less if there is not enough. If the card has enough room, nothing changes.
 
 ### New in 0.1.3: the Accessories screen is no longer empty
 
@@ -94,6 +98,7 @@ Shader packs that give creatures a shadow prepare each of them twice, so there t
 |---|---|---|
 | `cobblemon-formulas` | Cobblemon 1.8.4 | The animation files repeat the same formulas very often, and each one took memory of its own. Now equal formulas share one. |
 | `voxy-memory` | Voxy 0.2.16-beta with Roxy 0.5.0 | With about 4 GB or more for Java, Voxy kept up to 512 MB of far terrain in memory for each open dimension. Now it is half of that. In return, Voxy reads more from the disk. With plenty of memory you may want to switch this one off. |
+| `voxy-graphics-memory` | Voxy 0.2.16-beta | On AMD cards, Voxy reserved up to 4 GB of graphics memory without asking how much is free. Now it leaves 1.5 GB of the free memory to the game and takes at least 512 MB, which is its own rule for NVIDIA cards. The Java argument `-Dvoxy.geometryBufferSizeOverrideMB=...` still wins. Drivers that do not state their free memory, such as Intel's, are left as they were. |
 
 ## Switching a fix off
 
@@ -136,6 +141,7 @@ Put these JARs into `libs/`:
 - `cobblemonintegrations-neoforge-1.21.1-1.1.8.jar`
 - `cobbledex-rei-emi-jei-neoforge-2.32.18.jar`
 - `CobbleGacha-Expanded-NeoForge-4.3-Nimm-v5.jar`
+- `voxy-0.2.16-beta+1.21.11.jar`
 - `sophisticatedbackpacks-1.21.1-3.26.27.2292.jar`
 - `sophisticatedcore-1.21.1-1.5.53.2551.jar`
 - `softimprints-neoforge-1.21.1-2.8.0.jar`
@@ -143,7 +149,7 @@ Put these JARs into `libs/`:
 - `iris-neoforge-1.8.14-beta.1+mc1.21.1.jar`
 - `net.caffeinemc.sodium-neoforge-0.8.15+mc1.21.1-mod.jar`, which lies inside the JAR of Sodium
 
-With Gradle 8.12.1 and Java 21 run `gradle build` here. It also runs two small tests. The first one checks that the list of fixes is complete and that every change in the code belongs to exactly one fix. The second one checks that the index of `zip-listing` finds the same files in the same order as a full search. The finished JAR holds no test classes and no code of other mods.
+With Gradle 8.12.1 and Java 21 run `gradle build` here. It also runs three small tests. The first one checks that the list of fixes is complete and that every change in the code belongs to exactly one fix. The second one checks that the index of `zip-listing` finds the same files in the same order as a full search. The third one checks the size of the far terrain for cards with little and much free memory. The finished JAR holds no test classes and no code of other mods.
 
 In the game, version 0.1.1 on Windows: the whole pack started in singleplayer with all 23 fixes running, together with Create Guard, Relics Boost and MoreCulling Boost. The test joined a world, left it and joined it again, and changed the resource packs twice. Each of these happened while CobbleDex was still drawing its pictures, and in the end the set was as complete as without the patch. The log showed no error that the pack does not show without the patches.
 
@@ -157,5 +163,7 @@ In the game, version 0.1.2 on a Linux test machine without a graphics card: the 
 - **`voxy-textures`, `voxy-cleanup` and `voxy-resave` with Roxy 0.5.0:** a field with all 18,872 blocks was photographed from 330 blocks away, where Voxy draws it, with and without the fixes, and with them again after a visit to the Nether. The blocks looked the same. Five changes of dimension after the first one stopped the game for 25 seconds in total instead of 46, in one run each on the slow test machine. The first change took 39 seconds in both runs, because Xaero's World Map looked at each of these blocks for the first time.
 
 In the game, version 0.1.3 on the same Linux test machine: with a backpack, a mega bracelet or a Rotom Phone worn, the older Accessories screen stayed empty and the newer one lacked the inventory. With the fix both screens are complete, also with eight accessories at once, and the log has no more errors about them. `accessory-screen` does nothing unless an Accessories screen is open, apart from one check per drawn accessory.
+
+In the game, version 0.1.4 on the same Linux test machine: the whole pack started with `voxy-graphics-memory` running. With the NVIDIA way of asking hidden, the fix read the free memory the AMD way when Voxy asked for its buffer, and the Java argument still won. It runs only when Voxy sets up its drawing, so it costs nothing per frame. Not tested: a real AMD card.
 
 Not tested: a real server with several players, and the new fixes of 0.1.2 on a real graphics card. The gain of `backpack-looks` was not measured. `voxy-resave` helps only if the stored far terrain holds blocks of removed mods.
