@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 group = 'nimmerland.clientboost'
-version = '0.1.3'
+version = '0.1.4'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // The mods whose code the fixes use. The README names them. None of them goes into the finished JAR.
@@ -17,8 +17,8 @@ neoForge {
 // Plain Java tests: the list of fixes fits the mixins, and the ZIP index finds the same files as a full search.
 // They start in build/tmp, because Minecraft's log settings make a folder logs/ where a program starts.
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
-['FixListTest', 'ZipIndexTest'].each { name ->
-    def run = tasks.register(name.uncapitalize(), JavaExec) {
+['FixListTest', 'ZipIndexTest', 'voxy.FarTerrainMemoryTest'].each { name ->
+    def run = tasks.register(name.tokenize('.').last().uncapitalize(), JavaExec) {
         dependsOn testClasses
         classpath = sourceSets.test.runtimeClasspath + sourceSets.main.compileClasspath
         mainClass = 'nimmerland.clientboost.' + name
